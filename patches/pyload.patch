@@ -1,6 +1,6 @@
 diff -ruN o/bin/system_check.py pc/bin/system_check.py
---- o/bin/system_check.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/bin/system_check.py	2026-07-17 14:05:27.362301851 +0300
+--- o/bin/system_check.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/bin/system_check.py	2026-10-28 13:11:32.300025701 +0300
 @@ -130,4 +130,4 @@
  
  if __name__ == "__main__":
@@ -8,8 +8,8 @@ diff -ruN o/bin/system_check.py pc/bin/system_check.py
 -    input("Press Enter to Exit.")
 +    eval(input("Press Enter to Exit."))
 diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
---- o/src/pyload/core/api/__init__.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/api/__init__.py	2026-07-17 14:01:01.807430052 +0300
+--- o/src/pyload/core/api/__init__.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/api/__init__.py	2026-10-28 13:08:15.591519187 +0300
 @@ -131,7 +131,7 @@
          # add methods specified by the @legacy decorator,
          # set legacy method permissions according to the @permissions decorator
@@ -19,7 +19,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              func = getattr(obj, func_name)
              setattr(obj, legacy_name, func)
  
-@@ -180,9 +180,9 @@
+@@ -188,9 +188,9 @@
  
      def _convert_config_format(self, c) -> dict[str, ConfigSection]:
          sections = {}
@@ -31,7 +31,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
                  if key in ("desc", "outline"):
                      continue
                  item = ConfigItem(name=key,
-@@ -650,7 +650,7 @@
+@@ -660,7 +660,7 @@
          data = parse_names(tmp)
          result = {}
  
@@ -40,7 +40,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              for url, status in v:
                  status.packagename = k
                  result[url] = status
-@@ -722,7 +722,7 @@
+@@ -732,7 +732,7 @@
          """
          return [
              self.add_package(name, urls, dest)
@@ -49,7 +49,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          ]
  
      @legacy("checkAndAddPackages")
-@@ -763,7 +763,7 @@
+@@ -773,7 +773,7 @@
              password=data["password"],
              dest=data["queue"],
              order=data["order"],
@@ -58,7 +58,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          )
  
          return pdata
-@@ -867,7 +867,7 @@
+@@ -877,7 +877,7 @@
                  sizetotal=pack["sizetotal"],
                  linkstotal=pack["linkstotal"],
              )
@@ -67,7 +67,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          ]
  
      @legacy("getQueueData")
-@@ -893,9 +893,9 @@
+@@ -903,9 +903,9 @@
                  linksdone=pack["linksdone"],
                  sizedone=pack["sizedone"],
                  sizetotal=pack["sizetotal"],
@@ -79,7 +79,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          ]
  
      @legacy("getCollector")
-@@ -921,7 +921,7 @@
+@@ -931,7 +931,7 @@
                  sizetotal=pack["sizetotal"],
                  linkstotal=pack["linkstotal"],
              )
@@ -88,7 +88,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          ]
  
      @legacy("getCollectorData")
-@@ -945,11 +945,11 @@
+@@ -955,11 +955,11 @@
                  linksdone=pack["linksdone"],
                  sizedone=pack["sizedone"],
                  sizetotal=pack["sizetotal"],
@@ -103,7 +103,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
          ]
  
      @legacy("addFiles")
-@@ -1157,7 +1157,7 @@
+@@ -1167,7 +1167,7 @@
          if not p:
              raise PackageDoesNotExists(package_id)
  
@@ -112,7 +112,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              if key == "id":
                  continue
              elif key == "_folder":
-@@ -1202,7 +1202,7 @@
+@@ -1212,7 +1212,7 @@
  
          for package_id in packages:
              pack = self.pyload.files.get_package_data(int(package_id))
@@ -121,7 +121,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
                  pack["order"] += 1
              order[pack["order"]] = pack["id"]
          return order
-@@ -1219,8 +1219,8 @@
+@@ -1229,8 +1229,8 @@
          """
          raw_data = self.pyload.files.get_package_data(int(package_id))
          order = {}
@@ -132,7 +132,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
                  pyfile["order"] += 1
              order[pyfile["order"]] = pyfile["id"]
          return order
-@@ -1339,7 +1339,7 @@
+@@ -1349,7 +1349,7 @@
          """
          accs = self.pyload.account_manager.get_account_infos(False, refresh)
          accounts = []
@@ -141,7 +141,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              for acc in group:
                  try:
                      accounts.append(
-@@ -1486,7 +1486,7 @@
+@@ -1494,7 +1494,7 @@
          returns all known user and info.
          """
          res = {}
@@ -150,7 +150,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              res[data["name"]] = OldUserData(
                  name=data["name"],
                  email=data["email"],
-@@ -1503,7 +1503,7 @@
+@@ -1511,7 +1511,7 @@
          returns all known user and info.
          """
          res = {}
@@ -159,7 +159,7 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              res[user_id] = UserData(
                  id=user_id,
                  name=data["name"],
-@@ -1524,7 +1524,7 @@
+@@ -1532,7 +1532,7 @@
          :return: dict with this style: {"plugin": {"method": "description"}}
          """
          data = {}
@@ -168,18 +168,27 @@ diff -ruN o/src/pyload/core/api/__init__.py pc/src/pyload/core/api/__init__.py
              data[plugin] = funcs
  
          return data
-@@ -1633,7 +1633,7 @@
-             with self._apikey_cache_lock:
+@@ -1642,7 +1642,7 @@
+             if removed and user_id:
                  # Remove all cache entries where the cached_data has matching user_id
                  keys_to_delete = [
--                    key_id for key_id, (_, data) in self._apikey_cache.items()
-+                    key_id for key_id, (_, data) in list(self._apikey_cache.items())
+-                    apikey for apikey, (_, data) in self._apikey_cache.items()
++                    apikey for apikey, (_, data) in list(self._apikey_cache.items())
                      if data.get("user_id") == user_id
                  ]
-                 for key_id in keys_to_delete:
+                 for apikey in keys_to_delete:
+@@ -1751,7 +1751,7 @@
+             if result:
+                 # Remove any cached entries that correspond to this key_id.
+                 keys_to_delete = [
+-                    apikey for apikey, (_, data) in self._apikey_cache.items()
++                    apikey for apikey, (_, data) in list(self._apikey_cache.items())
+                     if data.get("id") == key_id
+                 ]
+                 for apikey in keys_to_delete:
 diff -ruN o/src/pyload/core/config/parser.py pc/src/pyload/core/config/parser.py
---- o/src/pyload/core/config/parser.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/config/parser.py	2026-07-17 14:01:01.883426597 +0300
+--- o/src/pyload/core/config/parser.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/config/parser.py	2026-10-28 13:08:15.697730102 +0300
 @@ -213,9 +213,9 @@
          """
          sets the config values from a parsed config file to values in destination.
@@ -211,8 +220,8 @@ diff -ruN o/src/pyload/core/config/parser.py pc/src/pyload/core/config/parser.py
      def delete_config(self, name):
          """
 diff -ruN o/src/pyload/core/log_factory.py pc/src/pyload/core/log_factory.py
---- o/src/pyload/core/log_factory.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/log_factory.py	2026-07-17 14:01:01.575440599 +0300
+--- o/src/pyload/core/log_factory.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/log_factory.py	2026-10-28 13:08:15.165784112 +0300
 @@ -86,7 +86,7 @@
                  logger.removeHandler(hdlr)
  
@@ -223,8 +232,8 @@ diff -ruN o/src/pyload/core/log_factory.py pc/src/pyload/core/log_factory.py
          self.loggers.clear()
  
 diff -ruN o/src/pyload/core/managers/account_manager.py pc/src/pyload/core/managers/account_manager.py
---- o/src/pyload/core/managers/account_manager.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/managers/account_manager.py	2026-07-17 14:01:02.126415549 +0300
+--- o/src/pyload/core/managers/account_manager.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/managers/account_manager.py	2026-10-28 13:08:16.143151054 +0300
 @@ -63,7 +63,7 @@
          get all account instances.
          """
@@ -260,8 +269,8 @@ diff -ruN o/src/pyload/core/managers/account_manager.py pc/src/pyload/core/manag
                  plugin = self.get_account_plugin(acc)
                  if plugin is not None:
 diff -ruN o/src/pyload/core/managers/addon_manager.py pc/src/pyload/core/managers/addon_manager.py
---- o/src/pyload/core/managers/addon_manager.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/managers/addon_manager.py	2026-07-17 14:01:02.183412957 +0300
+--- o/src/pyload/core/managers/addon_manager.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/managers/addon_manager.py	2026-10-28 13:08:16.228328456 +0300
 @@ -300,16 +300,16 @@
          returns info stored by addon plugins.
          """
@@ -283,8 +292,8 @@ diff -ruN o/src/pyload/core/managers/addon_manager.py pc/src/pyload/core/manager
          return info
  
 diff -ruN o/src/pyload/core/managers/file_manager.py pc/src/pyload/core/managers/file_manager.py
---- o/src/pyload/core/managers/file_manager.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/managers/file_manager.py	2026-07-17 14:01:02.353405228 +0300
+--- o/src/pyload/core/managers/file_manager.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/managers/file_manager.py	2026-10-28 13:08:16.456668382 +0300
 @@ -74,11 +74,11 @@
          """
          saves all data to backend and waits until all the data is written.
@@ -344,7 +353,7 @@ diff -ruN o/src/pyload/core/managers/file_manager.py pc/src/pyload/core/managers
          for pyfile in pyfiles:
              if pyfile.packageid == pid and pyfile.order > oldorder:
                  pyfile.order -= 1
-@@ -377,8 +377,8 @@
+@@ -387,8 +387,8 @@
  
          plugins = tuple(
              chain(
@@ -355,34 +364,7 @@ diff -ruN o/src/pyload/core/managers/file_manager.py pc/src/pyload/core/managers
              )
          )
  
-@@ -500,7 +500,7 @@
- 
-         self.pyload.db.reorder_package(p, -1, True)
- 
--        packs = self.package_cache.values()
-+        packs = list(self.package_cache.values())
-         for pack in packs:
-             if pack.queue != queue and pack.order > oldorder:
-                 pack.order -= 1
-@@ -522,7 +522,7 @@
-         self.pyload.event_manager.add_event(e)
-         self.pyload.db.reorder_package(p, position)
- 
--        packs = self.package_cache.values()
-+        packs = list(self.package_cache.values())
-         for pack in packs:
-             if pack.queue != p.queue or pack.order < 0 or pack == p:
-                 continue
-@@ -556,7 +556,7 @@
- 
-         self.pyload.db.reorder_link(f, position)
- 
--        pyfiles = self.cache.values()
-+        pyfiles = list(self.cache.values())
-         for pyfile in pyfiles:
-             if pyfile.packageid != f["package"] or pyfile.order < 0:
-                 continue
-@@ -614,7 +614,7 @@
+@@ -647,7 +647,7 @@
  
          urls = []
  
@@ -391,7 +373,7 @@ diff -ruN o/src/pyload/core/managers/file_manager.py pc/src/pyload/core/managers
              if pyfile["status"] not in (0, 12, 13):
                  urls.append((pyfile["url"], pyfile["plugin"]))
  
-@@ -636,7 +636,7 @@
+@@ -669,7 +669,7 @@
          # get new packages only from db
  
          deleted = []
@@ -401,8 +383,8 @@ diff -ruN o/src/pyload/core/managers/file_manager.py pc/src/pyload/core/managers
                  deleted.append(id)
                  self.delete_package(int(id))
 diff -ruN o/src/pyload/core/managers/plugin_manager.py pc/src/pyload/core/managers/plugin_manager.py
---- o/src/pyload/core/managers/plugin_manager.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/managers/plugin_manager.py	2026-07-17 14:01:02.434401546 +0300
+--- o/src/pyload/core/managers/plugin_manager.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/managers/plugin_manager.py	2026-10-28 13:08:16.652483904 +0300
 @@ -189,9 +189,9 @@
          self.plugins["base"] = self.base_plugins
          merge(default_config, config)
@@ -450,8 +432,8 @@ diff -ruN o/src/pyload/core/managers/plugin_manager.py pc/src/pyload/core/manage
                  self.pyload.config.add_plugin_config(name, config, desc)
              except Exception:
 diff -ruN o/src/pyload/core/network/http/http_headers.py pc/src/pyload/core/network/http/http_headers.py
---- o/src/pyload/core/network/http/http_headers.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/network/http/http_headers.py	2026-07-17 14:01:02.714388816 +0300
+--- o/src/pyload/core/network/http/http_headers.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/network/http/http_headers.py	2026-10-28 13:08:17.122096240 +0300
 @@ -186,7 +186,7 @@
      def copy(self) -> "HttpHeaders":
          """Return a shallow copy of this header collection."""
@@ -479,8 +461,8 @@ diff -ruN o/src/pyload/core/network/http/http_headers.py pc/src/pyload/core/netw
              new_headers.add(key, value)
          return new_headers
 diff -ruN o/src/pyload/core/network/http/http_request.py pc/src/pyload/core/network/http/http_request.py
---- o/src/pyload/core/network/http/http_request.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/network/http/http_request.py	2026-07-17 14:01:02.821383951 +0300
+--- o/src/pyload/core/network/http/http_request.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/network/http/http_request.py	2026-10-28 13:08:17.311399162 +0300
 @@ -44,13 +44,13 @@
              else x: y.encode()
              if hasattr(y, "encode")
@@ -516,8 +498,8 @@ diff -ruN o/src/pyload/core/network/http/http_request.py pc/src/pyload/core/netw
                          multipart_post.append((k, to_str(v)))
                      elif isinstance(v, FormFile):
 diff -ruN o/src/pyload/core/threads/clicknload_thread.py pc/src/pyload/core/threads/clicknload_thread.py
---- o/src/pyload/core/threads/clicknload_thread.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/threads/clicknload_thread.py	2026-07-17 14:03:13.846411111 +0300
+--- o/src/pyload/core/threads/clicknload_thread.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/threads/clicknload_thread.py	2026-10-28 13:13:15.088218311 +0300
 @@ -128,7 +128,7 @@
          )
  
@@ -528,8 +510,8 @@ diff -ruN o/src/pyload/core/threads/clicknload_thread.py pc/src/pyload/core/thre
  
          return self.do_GET()
 diff -ruN o/src/pyload/core/threads/info_thread.py pc/src/pyload/core/threads/info_thread.py
---- o/src/pyload/core/threads/info_thread.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/threads/info_thread.py	2026-07-17 14:01:03.087371857 +0300
+--- o/src/pyload/core/threads/info_thread.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/threads/info_thread.py	2026-10-28 13:08:17.741815343 +0300
 @@ -47,14 +47,14 @@
  
          # directly write to database
@@ -575,8 +557,8 @@ diff -ruN o/src/pyload/core/threads/info_thread.py pc/src/pyload/core/threads/in
                      status.packagename = k
                      result[url] = status
 diff -ruN o/src/pyload/core/threads/plugin_thread.py pc/src/pyload/core/threads/plugin_thread.py
---- o/src/pyload/core/threads/plugin_thread.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/threads/plugin_thread.py	2026-07-17 14:01:03.115370584 +0300
+--- o/src/pyload/core/threads/plugin_thread.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/threads/plugin_thread.py	2026-10-28 13:08:17.784845636 +0300
 @@ -87,7 +87,7 @@
          for frame in stack[1:]:
              dump += f"\n_frame {frame.f_code.co_name} in {frame.f_code.co_filename} at line {frame.f_lineno}\n"
@@ -587,8 +569,8 @@ diff -ruN o/src/pyload/core/threads/plugin_thread.py pc/src/pyload/core/threads/
                  try:
                      dump += pprint.pformat(value) + "\n"
 diff -ruN o/src/pyload/core/utils/convert.py pc/src/pyload/core/utils/convert.py
---- o/src/pyload/core/utils/convert.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/convert.py	2026-07-17 14:01:03.148369084 +0300
+--- o/src/pyload/core/utils/convert.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/convert.py	2026-10-28 13:08:17.830850668 +0300
 @@ -13,7 +13,7 @@
              res = func(obj, *args, **kwargs)
          elif is_mapping(obj):
@@ -599,8 +581,8 @@ diff -ruN o/src/pyload/core/utils/convert.py pc/src/pyload/core/utils/convert.py
          elif is_iterable(obj):
              res = type(obj)(convert(i, *cvargs) for i in obj)
 diff -ruN o/src/pyload/core/utils/debug.py pc/src/pyload/core/utils/debug.py
---- o/src/pyload/core/utils/debug.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/debug.py	2026-07-17 14:01:03.183367492 +0300
+--- o/src/pyload/core/utils/debug.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/debug.py	2026-10-28 13:08:17.869464826 +0300
 @@ -63,7 +63,7 @@
          for _frame in stack[1:limit]:
              frame_name = f"Frame {_frame.f_code.co_name} in {_frame.f_code.co_filename} at line {_frame.f_lineno}"
@@ -611,8 +593,8 @@ diff -ruN o/src/pyload/core/utils/debug.py pc/src/pyload/core/utils/debug.py
                      attr_dump = pprint.pformat(value)
                  except Exception as exc:
 diff -ruN o/src/pyload/core/utils/format.py pc/src/pyload/core/utils/format.py
---- o/src/pyload/core/utils/format.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/format.py	2026-07-17 14:01:03.198366810 +0300
+--- o/src/pyload/core/utils/format.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/format.py	2026-10-28 13:08:17.895407958 +0300
 @@ -20,10 +20,10 @@
  
  def items(obj, ignore=None):
@@ -627,8 +609,8 @@ diff -ruN o/src/pyload/core/utils/format.py pc/src/pyload/core/utils/format.py
  
  
 diff -ruN o/src/pyload/core/utils/misc.py pc/src/pyload/core/utils/misc.py
---- o/src/pyload/core/utils/misc.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/misc.py	2026-07-17 14:01:03.285362855 +0300
+--- o/src/pyload/core/utils/misc.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/misc.py	2026-10-28 13:08:18.022319723 +0300
 @@ -63,7 +63,7 @@
      """
      Invert mapping object preserving type and ordering.
@@ -639,8 +621,8 @@ diff -ruN o/src/pyload/core/utils/misc.py pc/src/pyload/core/utils/misc.py
  # def get_translation(domain, localedir=None, languages=None, class_=None,
  # fallback=False, codeset=None):
 diff -ruN o/src/pyload/core/utils/purge.py pc/src/pyload/core/utils/purge.py
---- o/src/pyload/core/utils/purge.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/purge.py	2026-07-17 14:01:03.322361172 +0300
+--- o/src/pyload/core/utils/purge.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/purge.py	2026-10-28 13:08:18.079310166 +0300
 @@ -76,7 +76,7 @@
          if isinstance(item, list):
              return tuple(make_hashable(x) for x in item)
@@ -651,8 +633,8 @@ diff -ruN o/src/pyload/core/utils/purge.py pc/src/pyload/core/utils/purge.py
              return tuple(sorted(make_hashable(x) for x in item))
          return item
 diff -ruN o/src/pyload/core/utils/struct/base.py pc/src/pyload/core/utils/struct/base.py
---- o/src/pyload/core/utils/struct/base.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/struct/base.py	2026-07-17 14:01:03.389358126 +0300
+--- o/src/pyload/core/utils/struct/base.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/struct/base.py	2026-10-28 13:08:18.171499694 +0300
 @@ -34,7 +34,7 @@
          return len(self.__dict__)
  
@@ -678,8 +660,8 @@ diff -ruN o/src/pyload/core/utils/struct/base.py pc/src/pyload/core/utils/struct
 -        return InscDict(self.__dict__.values())
 +        return InscDict(list(self.__dict__.values()))
 diff -ruN o/src/pyload/core/utils/struct/info.py pc/src/pyload/core/utils/struct/info.py
---- o/src/pyload/core/utils/struct/info.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/struct/info.py	2026-07-17 14:01:03.419356762 +0300
+--- o/src/pyload/core/utils/struct/info.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/struct/info.py	2026-10-28 13:08:18.212294420 +0300
 @@ -147,5 +147,5 @@
          self.__remote__.update(self.copy())
  
@@ -688,8 +670,8 @@ diff -ruN o/src/pyload/core/utils/struct/info.py pc/src/pyload/core/utils/struct
 +        d = dict((k, v) for k, v in list(self.__remote__.items()) if k in self)
          self.update(d)
 diff -ruN o/src/pyload/core/utils/system.py pc/src/pyload/core/utils/system.py
---- o/src/pyload/core/utils/system.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/core/utils/system.py	2026-07-17 14:01:03.346360081 +0300
+--- o/src/pyload/core/utils/system.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/core/utils/system.py	2026-10-28 13:08:18.115988764 +0300
 @@ -25,7 +25,7 @@
  # TODO: Recheck...
  def exec_cmd(command, *args, **kwargs):
@@ -709,8 +691,8 @@ diff -ruN o/src/pyload/core/utils/system.py pc/src/pyload/core/utils/system.py
      return returncode, stdoutdata, stderrdata
  
 diff -ruN o/src/pyload/__init__.py pc/src/pyload/__init__.py
---- o/src/pyload/__init__.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/__init__.py	2026-07-17 14:01:01.400448555 +0300
+--- o/src/pyload/__init__.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/__init__.py	2026-10-28 13:08:14.846063030 +0300
 @@ -38,11 +38,11 @@
      def get(self, name, default=None):
          return self.__dict__.get(name, default)
@@ -727,8 +709,8 @@ diff -ruN o/src/pyload/__init__.py pc/src/pyload/__init__.py
          self.__dict__.clear()
      def __contains__(self, name):
 diff -ruN o/src/pyload/plugins/accounts/HighWayMe.py pc/src/pyload/plugins/accounts/HighWayMe.py
---- o/src/pyload/plugins/accounts/HighWayMe.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/HighWayMe.py	2026-07-17 14:01:03.990330801 +0300
+--- o/src/pyload/plugins/accounts/HighWayMe.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/HighWayMe.py	2026-10-28 13:08:19.176516818 +0300
 @@ -23,7 +23,7 @@
      API_URL = "https://high-way.me/api.php"
  
@@ -739,8 +721,8 @@ diff -ruN o/src/pyload/plugins/accounts/HighWayMe.py pc/src/pyload/plugins/accou
                                get={method: ''},
                                post=post)
 diff -ruN o/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py pc/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py
---- o/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py	2026-07-17 14:01:04.081326663 +0300
+--- o/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py	2026-10-28 13:08:19.367096769 +0300
 @@ -37,7 +37,7 @@
          valid_status = ("online", "vip") if self.info["data"]["premium"] else ("online")
          return [
@@ -751,8 +733,8 @@ diff -ruN o/src/pyload/plugins/accounts/LeechThreeHundreedSixtyCom.py pc/src/pyl
          ]
  
 diff -ruN o/src/pyload/plugins/accounts/LinksnappyCom.py pc/src/pyload/plugins/accounts/LinksnappyCom.py
---- o/src/pyload/plugins/accounts/LinksnappyCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/LinksnappyCom.py	2026-07-17 14:01:04.106325526 +0300
+--- o/src/pyload/plugins/accounts/LinksnappyCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/LinksnappyCom.py	2026-10-28 13:08:19.409492289 +0300
 @@ -29,7 +29,7 @@
  
      def grab_hosters(self, user, password, data):
@@ -763,8 +745,8 @@ diff -ruN o/src/pyload/plugins/accounts/LinksnappyCom.py pc/src/pyload/plugins/a
      def grab_info(self, user, password, data):
          premium = True
 diff -ruN o/src/pyload/plugins/accounts/MegaRapidoNet.py pc/src/pyload/plugins/accounts/MegaRapidoNet.py
---- o/src/pyload/plugins/accounts/MegaRapidoNet.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/MegaRapidoNet.py	2026-07-17 14:01:04.203321116 +0300
+--- o/src/pyload/plugins/accounts/MegaRapidoNet.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/MegaRapidoNet.py	2026-10-28 13:08:19.573566278 +0300
 @@ -81,7 +81,7 @@
  
          hoster_list = []
@@ -775,8 +757,8 @@ diff -ruN o/src/pyload/plugins/accounts/MegaRapidoNet.py pc/src/pyload/plugins/a
  
          return hoster_list
 diff -ruN o/src/pyload/plugins/accounts/NoPremiumPl.py pc/src/pyload/plugins/accounts/NoPremiumPl.py
---- o/src/pyload/plugins/accounts/NoPremiumPl.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/NoPremiumPl.py	2026-07-17 14:01:04.282317524 +0300
+--- o/src/pyload/plugins/accounts/NoPremiumPl.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/NoPremiumPl.py	2026-10-28 13:08:19.696454325 +0300
 @@ -81,7 +81,7 @@
          except Exception as exc:
              self.fail_login(exc)
@@ -787,8 +769,8 @@ diff -ruN o/src/pyload/plugins/accounts/NoPremiumPl.py pc/src/pyload/plugins/acc
  
      def create_auth_query(self):
 diff -ruN o/src/pyload/plugins/accounts/RapideoPl.py pc/src/pyload/plugins/accounts/RapideoPl.py
---- o/src/pyload/plugins/accounts/RapideoPl.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/RapideoPl.py	2026-07-17 14:01:04.422311158 +0300
+--- o/src/pyload/plugins/accounts/RapideoPl.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/RapideoPl.py	2026-10-28 13:08:19.891601672 +0300
 @@ -55,7 +55,7 @@
          premium = False
          valid_untill = -1
@@ -808,8 +790,8 @@ diff -ruN o/src/pyload/plugins/accounts/RapideoPl.py pc/src/pyload/plugins/accou
  
      def create_auth_query(self):
 diff -ruN o/src/pyload/plugins/accounts/RealdebridCom.py pc/src/pyload/plugins/accounts/RealdebridCom.py
---- o/src/pyload/plugins/accounts/RealdebridCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/accounts/RealdebridCom.py	2026-07-17 14:01:04.474308794 +0300
+--- o/src/pyload/plugins/accounts/RealdebridCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/accounts/RealdebridCom.py	2026-10-28 13:08:19.965579765 +0300
 @@ -68,7 +68,7 @@
  
      def grab_hosters(self, user, password, data):
@@ -820,8 +802,8 @@ diff -ruN o/src/pyload/plugins/accounts/RealdebridCom.py pc/src/pyload/plugins/a
  
      def grab_info(self, user, password, data):
 diff -ruN o/src/pyload/plugins/addons/Captcha9Kw.py pc/src/pyload/plugins/addons/Captcha9Kw.py
---- o/src/pyload/plugins/addons/Captcha9Kw.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/Captcha9Kw.py	2026-07-17 14:01:04.886290060 +0300
+--- o/src/pyload/plugins/addons/Captcha9Kw.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/Captcha9Kw.py	2026-10-28 13:08:20.670744749 +0300
 @@ -226,7 +226,7 @@
          if task.is_interactive() or task.is_invisible():
              if task.captcha_params[
@@ -832,8 +814,8 @@ diff -ruN o/src/pyload/plugins/addons/Captcha9Kw.py pc/src/pyload/plugins/addons
              ):
                  return
 diff -ruN o/src/pyload/plugins/addons/Checksum.py pc/src/pyload/plugins/addons/Checksum.py
---- o/src/pyload/plugins/addons/Checksum.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/Checksum.py	2026-07-17 14:01:04.943287468 +0300
+--- o/src/pyload/plugins/addons/Checksum.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/Checksum.py	2026-10-28 13:08:20.825684438 +0300
 @@ -245,7 +245,7 @@
          if check_action == "retry":
              max_tries = self.config.get("max_tries")
@@ -844,8 +826,8 @@ diff -ruN o/src/pyload/plugins/addons/Checksum.py pc/src/pyload/plugins/addons/C
                      os.remove(local_file)
  
 diff -ruN o/src/pyload/plugins/addons/CloudFlareDdos.py pc/src/pyload/plugins/addons/CloudFlareDdos.py
---- o/src/pyload/plugins/addons/CloudFlareDdos.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/CloudFlareDdos.py	2026-07-17 14:01:05.057282285 +0300
+--- o/src/pyload/plugins/addons/CloudFlareDdos.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/CloudFlareDdos.py	2026-10-28 13:08:21.048275992 +0300
 @@ -247,7 +247,7 @@
  
      def deactivate(self):
@@ -856,8 +838,8 @@ diff -ruN o/src/pyload/plugins/addons/CloudFlareDdos.py pc/src/pyload/plugins/ad
  
          self._unoverride_get_url()
 diff -ruN o/src/pyload/plugins/addons/DeathByCaptcha.py pc/src/pyload/plugins/addons/DeathByCaptcha.py
---- o/src/pyload/plugins/addons/DeathByCaptcha.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/DeathByCaptcha.py	2026-07-17 14:01:05.102280239 +0300
+--- o/src/pyload/plugins/addons/DeathByCaptcha.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/DeathByCaptcha.py	2026-10-28 13:08:21.110179592 +0300
 @@ -30,7 +30,7 @@
          return self.err
  
@@ -868,9 +850,9 @@ diff -ruN o/src/pyload/plugins/addons/DeathByCaptcha.py pc/src/pyload/plugins/ad
          else:
              return self.err
 diff -ruN o/src/pyload/plugins/addons/ExtractArchive.py pc/src/pyload/plugins/addons/ExtractArchive.py
---- o/src/pyload/plugins/addons/ExtractArchive.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/ExtractArchive.py	2026-07-17 14:01:05.299271281 +0300
-@@ -263,7 +263,7 @@
+--- o/src/pyload/plugins/addons/ExtractArchive.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/ExtractArchive.py	2026-10-28 13:08:21.471803775 +0300
+@@ -271,7 +271,7 @@
                          (os.path.join(pack_dl_folder, fdata["name"])),
                          extract_folder,
                      )
@@ -880,8 +862,8 @@ diff -ruN o/src/pyload/plugins/addons/ExtractArchive.py pc/src/pyload/plugins/ad
              )  #: Remove duplicates
  
 diff -ruN o/src/pyload/plugins/addons/LinkFilter.py pc/src/pyload/plugins/addons/LinkFilter.py
---- o/src/pyload/plugins/addons/LinkFilter.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/LinkFilter.py	2026-07-17 14:01:05.430265324 +0300
+--- o/src/pyload/plugins/addons/LinkFilter.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/LinkFilter.py	2026-10-28 13:08:21.667982728 +0300
 @@ -83,7 +83,7 @@
          if self.config.get("filter_all"):
              # declare all links as downloader links so the filter will work on all links
@@ -892,8 +874,8 @@ diff -ruN o/src/pyload/plugins/addons/LinkFilter.py pc/src/pyload/plugins/addons
                  return True
          return False
 diff -ruN o/src/pyload/plugins/addons/MergeFiles.py pc/src/pyload/plugins/addons/MergeFiles.py
---- o/src/pyload/plugins/addons/MergeFiles.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/MergeFiles.py	2026-07-17 14:01:05.459264006 +0300
+--- o/src/pyload/plugins/addons/MergeFiles.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/MergeFiles.py	2026-10-28 13:08:21.709321656 +0300
 @@ -22,7 +22,7 @@
      def package_finished(self, pack):
          files = {}
@@ -913,8 +895,8 @@ diff -ruN o/src/pyload/plugins/addons/MergeFiles.py pc/src/pyload/plugins/addons
  
              with open(os.path.join(dl_folder, name), mode="wb") as final_file:
 diff -ruN o/src/pyload/plugins/addons/SkipRev.py pc/src/pyload/plugins/addons/SkipRev.py
---- o/src/pyload/plugins/addons/SkipRev.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/SkipRev.py	2026-07-17 14:01:05.534260595 +0300
+--- o/src/pyload/plugins/addons/SkipRev.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/SkipRev.py	2026-10-28 13:08:21.895529148 +0300
 @@ -60,7 +60,7 @@
  
              queued = [
@@ -934,8 +916,8 @@ diff -ruN o/src/pyload/plugins/addons/SkipRev.py pc/src/pyload/plugins/addons/Sk
                  pyfile_new = self._create_pyfile(fdata)
  
 diff -ruN o/src/pyload/plugins/addons/UpdateManager.py pc/src/pyload/plugins/addons/UpdateManager.py
---- o/src/pyload/plugins/addons/UpdateManager.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/UpdateManager.py	2026-07-17 14:01:05.671254365 +0300
+--- o/src/pyload/plugins/addons/UpdateManager.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/UpdateManager.py	2026-10-28 13:08:22.105072496 +0300
 @@ -100,7 +100,7 @@
          reloads = []
          modules = [
@@ -955,8 +937,8 @@ diff -ruN o/src/pyload/plugins/addons/UpdateManager.py pc/src/pyload/plugins/add
                  nl.append(d)
              l[:] = nl
 diff -ruN o/src/pyload/plugins/addons/XFileSharing.py pc/src/pyload/plugins/addons/XFileSharing.py
---- o/src/pyload/plugins/addons/XFileSharing.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/addons/XFileSharing.py	2026-07-17 14:01:05.727251819 +0300
+--- o/src/pyload/plugins/addons/XFileSharing.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/addons/XFileSharing.py	2026-10-28 13:08:22.161683641 +0300
 @@ -133,7 +133,7 @@
                  k.__name__.startswith("XFS") for k in inspect.getmro(klass)
              )
@@ -967,8 +949,8 @@ diff -ruN o/src/pyload/plugins/addons/XFileSharing.py pc/src/pyload/plugins/addo
                      klass = self.pyload.plugin_manager.load_class(type, p["name"])
  
 diff -ruN o/src/pyload/plugins/anticaptchas/CircleCaptcha.py pc/src/pyload/plugins/anticaptchas/CircleCaptcha.py
---- o/src/pyload/plugins/anticaptchas/CircleCaptcha.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/anticaptchas/CircleCaptcha.py	2026-07-17 14:01:05.889244453 +0300
+--- o/src/pyload/plugins/anticaptchas/CircleCaptcha.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/anticaptchas/CircleCaptcha.py	2026-10-28 13:08:22.495041604 +0300
 @@ -550,7 +550,7 @@
                  # if i_debug_save_file < 7:
                  # continue
@@ -994,9 +976,9 @@ diff -ruN o/src/pyload/plugins/anticaptchas/CircleCaptcha.py pc/src/pyload/plugi
                                              sys.exit()
  
 diff -ruN o/src/pyload/plugins/base/account.py pc/src/pyload/plugins/base/account.py
---- o/src/pyload/plugins/base/account.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/account.py	2026-07-17 14:01:06.101234813 +0300
-@@ -200,7 +200,7 @@
+--- o/src/pyload/plugins/base/account.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/account.py	2026-10-28 13:08:22.871382451 +0300
+@@ -203,7 +203,7 @@
          else:
              d = {"login": {}, "data": {}}
  
@@ -1005,7 +987,7 @@ diff -ruN o/src/pyload/plugins/base/account.py pc/src/pyload/plugins/base/accoun
                  if k in ("password", "timestamp", "stats", "valid"):
                      d["login"][k] = v
                  else:
-@@ -223,7 +223,7 @@
+@@ -227,7 +227,7 @@
                  return False
              return {} if isinstance(v, dict) else [] if is_sequence(v) else None
  
@@ -1014,7 +996,7 @@ diff -ruN o/src/pyload/plugins/base/account.py pc/src/pyload/plugins/base/accoun
          self.info["data"]["options"] = {"limit_dl": ["0"]}
  
          self.syncback()
-@@ -308,7 +308,7 @@
+@@ -335,7 +335,7 @@
          accounts = dict(self.accounts)
          self.accounts.clear()
  
@@ -1024,8 +1006,8 @@ diff -ruN o/src/pyload/plugins/base/account.py pc/src/pyload/plugins/base/accoun
  
      @lock
 diff -ruN o/src/pyload/plugins/base/addon.py pc/src/pyload/plugins/base/addon.py
---- o/src/pyload/plugins/base/addon.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/addon.py	2026-07-17 14:01:06.160232130 +0300
+--- o/src/pyload/plugins/base/addon.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/addon.py	2026-10-28 13:08:22.942581116 +0300
 @@ -76,12 +76,12 @@
              "package_failed": "package_failed",
              "package_processed": "package_processed",
@@ -1042,8 +1024,8 @@ diff -ruN o/src/pyload/plugins/base/addon.py pc/src/pyload/plugins/base/addon.py
                      funcs = [funcs]
                  for fn in funcs:
 diff -ruN o/src/pyload/plugins/base/chat_bot.py pc/src/pyload/plugins/base/chat_bot.py
---- o/src/pyload/plugins/base/chat_bot.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/chat_bot.py	2026-07-17 14:01:06.290226219 +0300
+--- o/src/pyload/plugins/base/chat_bot.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/chat_bot.py	2026-10-28 13:08:23.160314346 +0300
 @@ -424,7 +424,7 @@
          lines.append("Shortcuts:")
          lines.append(", ".join(
@@ -1054,8 +1036,8 @@ diff -ruN o/src/pyload/plugins/base/chat_bot.py pc/src/pyload/plugins/base/chat_
  
          return lines
 diff -ruN o/src/pyload/plugins/base/decrypter.py pc/src/pyload/plugins/base/decrypter.py
---- o/src/pyload/plugins/base/decrypter.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/decrypter.py	2026-07-17 14:01:06.336224126 +0300
+--- o/src/pyload/plugins/base/decrypter.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/decrypter.py	2026-10-28 13:08:23.222828186 +0300
 @@ -60,7 +60,7 @@
          if name is None:
              pdict = self.pyload.api.generate_packages(links)
@@ -1066,18 +1048,9 @@ diff -ruN o/src/pyload/plugins/base/decrypter.py pc/src/pyload/plugins/base/decr
  
          else:
 diff -ruN o/src/pyload/plugins/base/downloader.py pc/src/pyload/plugins/base/downloader.py
---- o/src/pyload/plugins/base/downloader.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/downloader.py	2026-07-17 14:01:06.451218897 +0300
-@@ -1,7 +1,7 @@
- import mimetypes
- import os
- import re
--import urllib
-+import urllib.request, urllib.parse, urllib.error
- 
- from pyload.core.network.exceptions import Fail
- from pyload.core.network.http.exceptions import BadHeader
-@@ -133,7 +133,7 @@
+--- o/src/pyload/plugins/base/downloader.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/downloader.py	2026-10-28 13:08:23.334850497 +0300
+@@ -131,7 +131,7 @@
          try:
              unfinished = any(
                  fdata.get("status") in (3, 7)
@@ -1086,7 +1059,7 @@ diff -ruN o/src/pyload/plugins/base/downloader.py pc/src/pyload/plugins/base/dow
                  if fid != self.pyfile.id
              )
              if unfinished:
-@@ -143,7 +143,7 @@
+@@ -141,7 +141,7 @@
  
              failed = any(
                  fdata.get("status") in (1, 6, 8, 9, 14)
@@ -1095,7 +1068,7 @@ diff -ruN o/src/pyload/plugins/base/downloader.py pc/src/pyload/plugins/base/dow
              )
  
              if not failed:
-@@ -305,7 +305,7 @@
+@@ -303,7 +303,7 @@
                  "DOWNLOAD URL " + url,
                  *[
                      "{}={}".format(key, value)
@@ -1104,7 +1077,7 @@ diff -ruN o/src/pyload/plugins/base/downloader.py pc/src/pyload/plugins/base/dow
                      if key not in ("self", "url", "_[1]")
                  ],
              )
-@@ -362,7 +362,7 @@
+@@ -360,7 +360,7 @@
          with open(dl_file, mode="rb") as fp:
              content = fp.read(read_size)
  
@@ -1114,8 +1087,8 @@ diff -ruN o/src/pyload/plugins/base/downloader.py pc/src/pyload/plugins/base/dow
                  if rule in content:
                      return name
 diff -ruN o/src/pyload/plugins/base/multi_account.py pc/src/pyload/plugins/base/multi_account.py
---- o/src/pyload/plugins/base/multi_account.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/multi_account.py	2026-07-17 14:01:06.641210258 +0300
+--- o/src/pyload/plugins/base/multi_account.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/multi_account.py	2026-10-28 13:08:23.751379240 +0300
 @@ -173,7 +173,7 @@
          if self.plugintype == "downloader":
              plugin_map = {
@@ -1135,8 +1108,8 @@ diff -ruN o/src/pyload/plugins/base/multi_account.py pc/src/pyload/plugins/base/
  
          for plugin in self.get_plugins():
 diff -ruN o/src/pyload/plugins/base/ocr.py pc/src/pyload/plugins/base/ocr.py
---- o/src/pyload/plugins/base/ocr.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/ocr.py	2026-07-17 14:01:06.760204846 +0300
+--- o/src/pyload/plugins/base/ocr.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/ocr.py	2026-10-28 13:08:23.929315348 +0300
 @@ -256,7 +256,7 @@
              sum = 0
              cnt = 0
@@ -1174,8 +1147,8 @@ diff -ruN o/src/pyload/plugins/base/ocr.py pc/src/pyload/plugins/base/ocr.py
              if key.__class__ is str:
                  result = result.replace(key, item)
 diff -ruN o/src/pyload/plugins/base/plugin.py pc/src/pyload/plugins/base/plugin.py
---- o/src/pyload/plugins/base/plugin.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/base/plugin.py	2026-07-17 14:01:06.816202300 +0300
+--- o/src/pyload/plugins/base/plugin.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/base/plugin.py	2026-10-28 13:08:24.015575482 +0300
 @@ -184,7 +184,7 @@
                  "LOAD URL " + url,
                  *[
@@ -1195,8 +1168,8 @@ diff -ruN o/src/pyload/plugins/base/plugin.py pc/src/pyload/plugins/base/plugin.
                  ],
              )
 diff -ruN o/src/pyload/plugins/containers/TXT.py pc/src/pyload/plugins/containers/TXT.py
---- o/src/pyload/plugins/containers/TXT.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/containers/TXT.py	2026-07-17 14:01:07.217184064 +0300
+--- o/src/pyload/plugins/containers/TXT.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/containers/TXT.py	2026-10-28 13:08:24.688467050 +0300
 @@ -62,7 +62,7 @@
                  packages[cur_pack].append(link)
  
@@ -1214,8 +1187,8 @@ diff -ruN o/src/pyload/plugins/containers/TXT.py pc/src/pyload/plugins/container
 +        for name, links in list(packages.items()):
              self.packages.append((name, links, name))
 diff -ruN o/src/pyload/plugins/decrypters/GofileIoFolder.py pc/src/pyload/plugins/decrypters/GofileIoFolder.py
---- o/src/pyload/plugins/decrypters/GofileIoFolder.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/decrypters/GofileIoFolder.py	2026-07-17 14:01:07.598166738 +0300
+--- o/src/pyload/plugins/decrypters/GofileIoFolder.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/decrypters/GofileIoFolder.py	2026-10-28 13:08:25.339618216 +0300
 @@ -73,7 +73,7 @@
                          ).encode("utf-8")
                      ).decode("utf-8")
@@ -1226,8 +1199,8 @@ diff -ruN o/src/pyload/plugins/decrypters/GofileIoFolder.py pc/src/pyload/plugin
              ]
  
 diff -ruN o/src/pyload/plugins/decrypters/ImgurCom.py pc/src/pyload/plugins/decrypters/ImgurCom.py
---- o/src/pyload/plugins/decrypters/ImgurCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/decrypters/ImgurCom.py	2026-07-17 14:01:07.695162327 +0300
+--- o/src/pyload/plugins/decrypters/ImgurCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/decrypters/ImgurCom.py	2026-10-28 13:08:25.551950688 +0300
 @@ -118,7 +118,7 @@
  
          # Get filename extensions for new IDs
@@ -1238,8 +1211,8 @@ diff -ruN o/src/pyload/plugins/decrypters/ImgurCom.py pc/src/pyload/plugins/decr
          # No additional images found
          if len(ids_indirect) == 0:
 diff -ruN o/src/pyload/plugins/decrypters/TorboxAppNzb.py pc/src/pyload/plugins/decrypters/TorboxAppNzb.py
---- o/src/pyload/plugins/decrypters/TorboxAppNzb.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/decrypters/TorboxAppNzb.py	2026-07-17 14:01:08.021147502 +0300
+--- o/src/pyload/plugins/decrypters/TorboxAppNzb.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/decrypters/TorboxAppNzb.py	2026-10-28 13:08:26.048851389 +0300
 @@ -42,7 +42,7 @@
              self.req.http.set_header("Authorization", f"Bearer {api_key}")
          multipart = post is not None and any(
@@ -1250,8 +1223,8 @@ diff -ruN o/src/pyload/plugins/decrypters/TorboxAppNzb.py pc/src/pyload/plugins/
          try:
              json_data = self.load(self.API_URL + method, get=get, post=post, multipart=multipart)
 diff -ruN o/src/pyload/plugins/decrypters/TorboxAppTorrent.py pc/src/pyload/plugins/decrypters/TorboxAppTorrent.py
---- o/src/pyload/plugins/decrypters/TorboxAppTorrent.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/decrypters/TorboxAppTorrent.py	2026-07-17 14:01:08.074145092 +0300
+--- o/src/pyload/plugins/decrypters/TorboxAppTorrent.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/decrypters/TorboxAppTorrent.py	2026-10-28 13:08:26.115066657 +0300
 @@ -42,7 +42,7 @@
              self.req.http.set_header("Authorization", f"Bearer {api_key}")
          multipart = post is not None and any(
@@ -1262,8 +1235,8 @@ diff -ruN o/src/pyload/plugins/decrypters/TorboxAppTorrent.py pc/src/pyload/plug
          try:
              json_data = self.load(self.API_URL + method, get=get, post=post, multipart=multipart)
 diff -ruN o/src/pyload/plugins/decrypters/YoutubeComFolder.py pc/src/pyload/plugins/decrypters/YoutubeComFolder.py
---- o/src/pyload/plugins/decrypters/YoutubeComFolder.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/decrypters/YoutubeComFolder.py	2026-07-17 14:01:08.165140953 +0300
+--- o/src/pyload/plugins/decrypters/YoutubeComFolder.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/decrypters/YoutubeComFolder.py	2026-10-28 13:08:26.264701785 +0300
 @@ -119,7 +119,7 @@
  
                  related_playlist = {
@@ -1283,8 +1256,8 @@ diff -ruN o/src/pyload/plugins/decrypters/YoutubeComFolder.py pc/src/pyload/plug
                          p_data["title"] += " of " + channel["user"]
                          playlists.append(p_data)
 diff -ruN o/src/pyload/plugins/downloaders/DailymotionCom.py pc/src/pyload/plugins/downloaders/DailymotionCom.py
---- o/src/pyload/plugins/downloaders/DailymotionCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/DailymotionCom.py	2026-07-17 14:01:08.352132449 +0300
+--- o/src/pyload/plugins/downloaders/DailymotionCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/DailymotionCom.py	2026-10-28 13:08:26.611311887 +0300
 @@ -91,7 +91,7 @@
              )
          )
@@ -1295,8 +1268,8 @@ diff -ruN o/src/pyload/plugins/downloaders/DailymotionCom.py pc/src/pyload/plugi
  
          streams = {}
 diff -ruN o/src/pyload/plugins/downloaders/Http.py pc/src/pyload/plugins/downloaders/Http.py
---- o/src/pyload/plugins/downloaders/Http.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/Http.py	2026-07-17 14:01:09.062100160 +0300
+--- o/src/pyload/plugins/downloaders/Http.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/Http.py	2026-10-28 13:08:27.831370786 +0300
 @@ -55,7 +55,7 @@
                  else:
                      logins = {}
@@ -1307,8 +1280,8 @@ diff -ruN o/src/pyload/plugins/downloaders/Http.py pc/src/pyload/plugins/downloa
                          self.log_debug(f"Logging on to {netloc} using the account plugin")
                          break
 diff -ruN o/src/pyload/plugins/downloaders/LinksnappyCom.py pc/src/pyload/plugins/downloaders/LinksnappyCom.py
---- o/src/pyload/plugins/downloaders/LinksnappyCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/LinksnappyCom.py	2026-07-17 14:01:09.280090246 +0300
+--- o/src/pyload/plugins/downloaders/LinksnappyCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/LinksnappyCom.py	2026-10-28 13:08:28.160543513 +0300
 @@ -56,7 +56,7 @@
          url_p = urllib.parse.urlparse(self.pyfile.url)
          json_data = self.api_request("FILEHOSTS")
@@ -1319,8 +1292,8 @@ diff -ruN o/src/pyload/plugins/downloaders/LinksnappyCom.py pc/src/pyload/plugin
              if (
                  self.pyload.plugin_manager.plugins["downloader"][self.pyfile.pluginname][
 diff -ruN o/src/pyload/plugins/downloaders/LinksnappyComTorrent.py pc/src/pyload/plugins/downloaders/LinksnappyComTorrent.py
---- o/src/pyload/plugins/downloaders/LinksnappyComTorrent.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/LinksnappyComTorrent.py	2026-07-17 14:01:09.321088381 +0300
+--- o/src/pyload/plugins/downloaders/LinksnappyComTorrent.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/LinksnappyComTorrent.py	2026-10-28 13:08:28.223112771 +0300
 @@ -48,7 +48,7 @@
              #: torrent URL
              if m.group(1).startswith("http"):
@@ -1331,9 +1304,36 @@ diff -ruN o/src/pyload/plugins/downloaders/LinksnappyComTorrent.py pc/src/pyload
                  if api_data['status'] == "FAILED" and api_data['error'] != "This torrent already exists in your account":
                      self.fail(api_data['error'])
 diff -ruN o/src/pyload/plugins/downloaders/MegaCoNz.py pc/src/pyload/plugins/downloaders/MegaCoNz.py
---- o/src/pyload/plugins/downloaders/MegaCoNz.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/MegaCoNz.py	2026-07-17 14:01:09.441082923 +0300
-@@ -451,7 +451,7 @@
+--- o/src/pyload/plugins/downloaders/MegaCoNz.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/MegaCoNz.py	2026-10-28 13:08:28.579736371 +0300
+@@ -378,7 +378,7 @@
+     def _live_arrived(self):
+         return sum(
+             (browser.dl.arrived if browser.dl else 0)
+-            for browser in self._browsers.values()
++            for browser in list(self._browsers.values())
+         )
+ 
+     def register_browser(self):
+@@ -421,7 +421,7 @@
+         """Average total speed across a small rolling window, sampled at least one second apart."""
+         speeds = [
+             browser.dl.speed
+-            for browser in self._browsers.values()
++            for browser in list(self._browsers.values())
+             if browser.dl
+         ]
+         live_speed = sum(speeds)
+@@ -508,7 +508,7 @@
+             if isinstance(metadata, dict):
+                 metadata["chunks_downloaded"] = {
+                     int(key): value
+-                    for key, value in metadata.get("chunks_downloaded", {}).items()
++                    for key, value in list(metadata.get("chunks_downloaded", {}).items())
+                 }
+             self.plugin.log_debug(f"Chunk metadata loaded: {metadata_path}")
+             return metadata
+@@ -866,7 +866,7 @@
                  "retry_action", default="fail", plugin="Checksum"
              )
  
@@ -1342,7 +1342,7 @@ diff -ruN o/src/pyload/plugins/downloaders/MegaCoNz.py pc/src/pyload/plugins/dow
                  os.remove(local_file)
                  wait_time = self.config.get("wait_time", default=1, plugin="Checksum")
                  self.retry(max_tries, wait_time, msg)
-@@ -496,7 +496,7 @@
+@@ -925,7 +925,7 @@
              if node['t'] == 1 and node['h'] and node['p']:
                  tree[node['h']] = node['p']
  
@@ -1352,8 +1352,8 @@ diff -ruN o/src/pyload/plugins/downloaders/MegaCoNz.py pc/src/pyload/plugins/dow
                  return key
  
 diff -ruN o/src/pyload/plugins/downloaders/NoPremiumPl.py pc/src/pyload/plugins/downloaders/NoPremiumPl.py
---- o/src/pyload/plugins/downloaders/NoPremiumPl.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/NoPremiumPl.py	2026-07-17 14:01:09.649073464 +0300
+--- o/src/pyload/plugins/downloaders/NoPremiumPl.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/NoPremiumPl.py	2026-10-28 13:08:28.907541442 +0300
 @@ -73,7 +73,7 @@
  
          self.log_debug(parsed)
@@ -1364,8 +1364,8 @@ diff -ruN o/src/pyload/plugins/downloaders/NoPremiumPl.py pc/src/pyload/plugins/
                  #: Error code in known
                  self.fail(self.ERROR_CODES[parsed["errno"]])
 diff -ruN o/src/pyload/plugins/downloaders/RapideoPl.py pc/src/pyload/plugins/downloaders/RapideoPl.py
---- o/src/pyload/plugins/downloaders/RapideoPl.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/RapideoPl.py	2026-07-17 14:01:09.833065096 +0300
+--- o/src/pyload/plugins/downloaders/RapideoPl.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/RapideoPl.py	2026-10-28 13:08:29.241611773 +0300
 @@ -81,7 +81,7 @@
  
          self.log_debug(parsed)
@@ -1376,8 +1376,8 @@ diff -ruN o/src/pyload/plugins/downloaders/RapideoPl.py pc/src/pyload/plugins/do
                  #: Error code in known
                  self.fail(self.ERROR_CODES[parsed["errno"]])
 diff -ruN o/src/pyload/plugins/downloaders/UlozTo.py pc/src/pyload/plugins/downloaders/UlozTo.py
---- o/src/pyload/plugins/downloaders/UlozTo.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/UlozTo.py	2026-07-17 14:01:10.255045903 +0300
+--- o/src/pyload/plugins/downloaders/UlozTo.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/UlozTo.py	2026-10-28 13:08:29.977749247 +0300
 @@ -115,7 +115,7 @@
                  'id="frm-freeDownloadForm-form"'
              )
@@ -1388,8 +1388,8 @@ diff -ruN o/src/pyload/plugins/downloaders/UlozTo.py pc/src/pyload/plugins/downl
              if all(key in inputs for key in (
                      "captcha_value", "captcha_id", "captcha_key")):
 diff -ruN o/src/pyload/plugins/downloaders/VimeoCom.py pc/src/pyload/plugins/downloaders/VimeoCom.py
---- o/src/pyload/plugins/downloaders/VimeoCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/VimeoCom.py	2026-07-17 14:01:10.416038580 +0300
+--- o/src/pyload/plugins/downloaders/VimeoCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/VimeoCom.py	2026-10-28 13:08:30.246793094 +0300
 @@ -95,7 +95,7 @@
              qlevel = quality
  
@@ -1400,8 +1400,8 @@ diff -ruN o/src/pyload/plugins/downloaders/VimeoCom.py pc/src/pyload/plugins/dow
                  return
  
 diff -ruN o/src/pyload/plugins/downloaders/XHamsterCom.py pc/src/pyload/plugins/downloaders/XHamsterCom.py
---- o/src/pyload/plugins/downloaders/XHamsterCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/XHamsterCom.py	2026-07-17 14:01:10.667027165 +0300
+--- o/src/pyload/plugins/downloaders/XHamsterCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/XHamsterCom.py	2026-10-28 13:08:30.747657110 +0300
 @@ -14,7 +14,7 @@
          else:
              # Return the entry starting with the lowest digit (shoud be 240p)
@@ -1411,9 +1411,21 @@ diff -ruN o/src/pyload/plugins/downloaders/XHamsterCom.py pc/src/pyload/plugins/
              )[0]
  
      return result
+diff -ruN o/src/pyload/plugins/downloaders/YadiSk.py pc/src/pyload/plugins/downloaders/YadiSk.py
+--- o/src/pyload/plugins/downloaders/YadiSk.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/YadiSk.py	2026-10-28 13:08:30.801187102 +0300
+@@ -48,7 +48,7 @@
+                 try:
+                     api_data = json.loads(m.group(1))
+                     info["sk"] = api_data.get("environment", {}).get("sk")
+-                    leaf_item = [v for k,v in api_data.get("resources", {}).items() if not v.get("children")][0]
++                    leaf_item = [v for k,v in list(api_data.get("resources", {}).items()) if not v.get("children")][0]
+                     if leaf_item.get("type") == "dir":
+                         folder_info = self.api_request(
+                             "fetch-list",
 diff -ruN o/src/pyload/plugins/downloaders/YoutubeCom.py pc/src/pyload/plugins/downloaders/YoutubeCom.py
---- o/src/pyload/plugins/downloaders/YoutubeCom.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/downloaders/YoutubeCom.py	2026-07-17 14:01:10.964013656 +0300
+--- o/src/pyload/plugins/downloaders/YoutubeCom.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/downloaders/YoutubeCom.py	2026-10-28 13:08:31.306365079 +0300
 @@ -739,7 +739,7 @@
                  "Choosing nearest stream: {}".format(
                      [
@@ -1478,8 +1490,8 @@ diff -ruN o/src/pyload/plugins/downloaders/YoutubeCom.py pc/src/pyload/plugins/d
                  res, abort = self.interpret_statement(stmt, local_vars)
                  if abort:
 diff -ruN o/src/pyload/plugins/extractors/HjSplit.py pc/src/pyload/plugins/extractors/HjSplit.py
---- o/src/pyload/plugins/extractors/HjSplit.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/extractors/HjSplit.py	2026-07-17 14:01:11.053009608 +0300
+--- o/src/pyload/plugins/extractors/HjSplit.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/extractors/HjSplit.py	2026-10-28 13:08:31.425754714 +0300
 @@ -38,7 +38,7 @@
          #: eventually Multipart Files
          files.extend(
@@ -1490,8 +1502,8 @@ diff -ruN o/src/pyload/plugins/extractors/HjSplit.py pc/src/pyload/plugins/extra
          )
  
 diff -ruN o/src/pyload/plugins/helpers.py pc/src/pyload/plugins/helpers.py
---- o/src/pyload/plugins/helpers.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/plugins/helpers.py	2026-07-17 14:01:03.618347714 +0300
+--- o/src/pyload/plugins/helpers.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/plugins/helpers.py	2026-10-28 13:08:18.579464706 +0300
 @@ -81,7 +81,7 @@
              if not entry:
                  value = default
@@ -1511,8 +1523,8 @@ diff -ruN o/src/pyload/plugins/helpers.py pc/src/pyload/plugins/helpers.py
                      if isinstance(value, str) and inputs[key] == value:
                          continue
 diff -ruN o/src/pyload/webui/app/api_docs/openapi_specification_generator.py pc/src/pyload/webui/app/api_docs/openapi_specification_generator.py
---- o/src/pyload/webui/app/api_docs/openapi_specification_generator.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/webui/app/api_docs/openapi_specification_generator.py	2026-07-17 14:01:11.448991597 +0300
+--- o/src/pyload/webui/app/api_docs/openapi_specification_generator.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/webui/app/api_docs/openapi_specification_generator.py	2026-10-28 13:08:32.177726741 +0300
 @@ -75,7 +75,7 @@
  
          for name, method in inspect.getmembers(self.api, predicate=inspect.ismethod):
@@ -1598,27 +1610,33 @@ diff -ruN o/src/pyload/webui/app/api_docs/openapi_specification_generator.py pc/
 +        for schema in list(self.spec["components"]["schemas"].values()):
              recurse(schema)
 diff -ruN o/src/pyload/webui/app/blueprints/api_blueprint.py pc/src/pyload/webui/app/blueprints/api_blueprint.py
---- o/src/pyload/webui/app/blueprints/api_blueprint.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/webui/app/blueprints/api_blueprint.py	2026-07-17 14:01:11.486989868 +0300
-@@ -58,7 +58,7 @@
- 
-     # get query parameters
-     kwargs = {}
--    for x, y in chain(flask.request.args.items(), flask.request.form.items()):
-+    for x, y in chain(list(flask.request.args.items()), list(flask.request.form.items())):
-         kwargs[x] = unquote(y)
- 
+--- o/src/pyload/webui/app/blueprints/api_blueprint.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/webui/app/blueprints/api_blueprint.py	2026-10-28 13:08:32.245056699 +0300
+@@ -59,7 +59,7 @@
      try:
-@@ -68,15 +68,15 @@
+         # get query parameters
+         kwargs = {}
+-        for x, y in chain(flask.request.args.items(), flask.request.form.items()):
++        for x, y in chain(list(flask.request.args.items()), list(flask.request.form.items())):
+             kwargs[x] = unquote(y)
+ 
+         if flask.request.mimetype == "application/json":
+@@ -68,7 +68,7 @@
              response = jsonify(getattr(api, func)(**json_request_body))
          elif flask.request.mimetype == "multipart/form-data":
              # get uploaded file - currently only single file upload possible
 -            name, file = next(iter(flask.request.files.items()))
 +            name, file = next(iter(list(flask.request.files.items())))
+             max_upload_size = flask.current_app.config.get("MAX_CONTENT_LENGTH")
+             if max_upload_size is None:
+                 max_upload_size = 16 * 1024 * 1024  #: 16 Megabytes
+@@ -77,13 +77,13 @@
+                 raise RequestEntityTooLarge()
+ 
              response = jsonify(getattr(api, func)(
 -                **{x: _parse_parameter(y) for x, y in kwargs.items()},
 +                **{x: _parse_parameter(y) for x, y in list(kwargs.items())},
-                 **{name: file.read()}
+                 **{name: file_data}
              ))
          else:
              response = jsonify(getattr(api, func)(
@@ -1626,12 +1644,12 @@ diff -ruN o/src/pyload/webui/app/blueprints/api_blueprint.py pc/src/pyload/webui
 -                **{x: _parse_parameter(y) for x, y in kwargs.items()},
 +                **{x: _parse_parameter(y) for x, y in list(kwargs.items())},
              ))
-     except Exception as exc:
-         flask.current_app.logger.error(f"API error in '{func}'",
+     except RequestEntityTooLarge:
+         return jsonify({"error": "Request body too large"}), 413
 diff -ruN o/src/pyload/webui/app/blueprints/app_blueprint.py pc/src/pyload/webui/app/blueprints/app_blueprint.py
---- o/src/pyload/webui/app/blueprints/app_blueprint.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/webui/app/blueprints/app_blueprint.py	2026-07-17 14:01:11.572985957 +0300
-@@ -284,7 +284,7 @@
+--- o/src/pyload/webui/app/blueprints/app_blueprint.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/webui/app/blueprints/app_blueprint.py	2026-10-28 13:08:32.385340517 +0300
+@@ -299,7 +299,7 @@
  
      all_users = api.get_all_userdata()
      users = {}
@@ -1641,8 +1659,8 @@ diff -ruN o/src/pyload/webui/app/blueprints/app_blueprint.py pc/src/pyload/webui
          users[name] = {"perms": get_permission(userdata.permission)}
          users[name]["perms"]["admin"] = userdata.role == 0
 diff -ruN o/src/pyload/webui/app/blueprints/json_blueprint.py pc/src/pyload/webui/app/blueprints/json_blueprint.py
---- o/src/pyload/webui/app/blueprints/json_blueprint.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/webui/app/blueprints/json_blueprint.py	2026-07-17 14:01:11.688980681 +0300
+--- o/src/pyload/webui/app/blueprints/json_blueprint.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/webui/app/blueprints/json_blueprint.py	2026-10-28 13:08:32.583805672 +0300
 @@ -260,7 +260,7 @@
      elif category == "plugin":
          conf = api.get_plugin_config_dict()
@@ -1679,7 +1697,7 @@ diff -ruN o/src/pyload/webui/app/blueprints/json_blueprint.py pc/src/pyload/webu
          plugin, user = tmp
          if (plugin, user,) in deleted:
              continue
-@@ -400,7 +400,7 @@
+@@ -399,7 +399,7 @@
      users = {}
  
      # NOTE: messy code...
@@ -1689,9 +1707,9 @@ diff -ruN o/src/pyload/webui/app/blueprints/json_blueprint.py pc/src/pyload/webu
          users[name] = {
              "permission": userdata.permission,
 diff -ruN o/src/pyload/webui/app/helpers.py pc/src/pyload/webui/app/helpers.py
---- o/src/pyload/webui/app/helpers.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/src/pyload/webui/app/helpers.py	2026-07-17 14:01:11.376994872 +0300
-@@ -177,7 +177,7 @@
+--- o/src/pyload/webui/app/helpers.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/src/pyload/webui/app/helpers.py	2026-10-28 13:08:31.985615636 +0300
+@@ -180,7 +180,7 @@
  
      perms["ANY"] = True
      if session.get("role") == Role.ADMIN:
@@ -1701,8 +1719,8 @@ diff -ruN o/src/pyload/webui/app/helpers.py pc/src/pyload/webui/app/helpers.py
  
      elif session.get("perms"):
 diff -ruN o/tests/unit/test_account_fixes.py pc/tests/unit/test_account_fixes.py
---- o/tests/unit/test_account_fixes.py	2026-07-09 00:43:56.000000000 +0300
-+++ pc/tests/unit/test_account_fixes.py	2026-07-17 14:01:11.794975859 +0300
+--- o/tests/unit/test_account_fixes.py	2026-10-28 03:09:55.000000000 +0300
++++ pc/tests/unit/test_account_fixes.py	2026-10-28 13:08:32.939984397 +0300
 @@ -84,7 +84,7 @@
                      u.update(self.info["login"])
                  else:
@@ -1739,3 +1757,21 @@ diff -ruN o/tests/unit/test_account_fixes.py pc/tests/unit/test_account_fixes.py
              for acc in group:
                  try:
                      accounts.append(
+@@ -598,7 +598,7 @@
+ 
+         # Create individual account instances
+         accounts = {}
+-        for user_id, account_data in accounts_pool.items():
++        for user_id, account_data in list(accounts_pool.items()):
+             acc_instance = DummyAccount(manager, {user_id: account_data})
+             acc_instance.sync()
+             accounts[user_id] = acc_instance
+@@ -628,7 +628,7 @@
+ 
+         # Create threads for concurrent operations on different accounts
+         threads = []
+-        for user_id in accounts.keys():
++        for user_id in list(accounts.keys()):
+             t_reader = threading.Thread(target=account_reader, args=(user_id,))
+             t_writer = threading.Thread(target=account_writer, args=(user_id,))
+             threads.append(t_reader)
