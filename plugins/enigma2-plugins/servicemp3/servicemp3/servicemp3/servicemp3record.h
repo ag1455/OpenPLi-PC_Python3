@@ -33,6 +33,7 @@ private:
 	std::string m_filename;
 	eServiceReference m_ref;
 	ePtr<eConnection> m_con_record_event;
+	ePtr<eTimer> m_streamingsrc_timeout;
 	std::string m_useragent;
 	std::string m_extra_headers;
 	eFixedMessagePump<ePtr<GstMessageContainer> > m_pump;
@@ -45,7 +46,6 @@ private:
 	int doPrepare();
 	void gstPoll(ePtr<GstMessageContainer> const &);
 	void sourceTimeout();
-	void restartRecordingFromEos();
 	void gstBusCall(GstMessage *msg);
 	void handleMessage(GstMessage *msg);
 	static GstBusSyncReply gstBusSyncHandler(GstBus *bus, GstMessage *message, gpointer user_data);
