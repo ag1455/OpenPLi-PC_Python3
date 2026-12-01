@@ -73,7 +73,12 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 
 	if [ -d e2openplugins ]; then
 		rm -rf e2openplugins
-		mkdir e2openplugins
+	fi
+	if [ -d $prefix3/Extensions ]; then
+		rm -rf $prefix3/Extensions
+	fi
+	if [ -d $prefix3/SystemPlugins ]; then
+		rm -rf $prefix3/SystemPlugins
 	fi
 
 	# Build enigma2-plugin-extensions-infobarweather
@@ -81,14 +86,15 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		set -e
 		set -o pipefail
 	else
+		mkdir -p e2openplugins
 		cd e2openplugins
 		echo ""
 		echo "**************************** OK. Go to the next step. ******************************"
 		echo ""
 		PKG="enigma2-plugin-extensions-infobarweather"
 		PKG_="InfoBarWeather"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/OpenPLi/$PKG/archive/refs/heads/main.zip
 		unzip main.zip
@@ -110,8 +116,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="enigma2-plugin-extensions-ts-sateditor"
 		PKG_="TSsatEditor"
 		VER="d4a10ebbc7ef8e8349b218f48dbeab43f5685180"
-		if [ -d $prefix3/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/SystemPlugins/$PKG_ ]; then
+			rm -rf $prefix1/SystemPlugins/$PKG_
 		fi
 		wget https://github.com/Dima73/$PKG/archive/$VER.zip
 		unzip $VER.zip
@@ -135,8 +141,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="e2openplugin-StreamInterface"
 		PKG_="StreamInterface"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/refs/heads/python3.zip
 		unzip python3.zip
@@ -161,8 +167,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="e2openplugin-SystemTools"
 		PKG_="SystemTools"
 		VER="88dbcac49202a4d850221841b8f16891f684a375"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/$VER.zip
 		unzip $VER.zip
@@ -186,8 +192,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="e2openplugin-AddStreamUrl"
 		PKG_="AddStreamUrl"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/refs/heads/python3.zip
 		unzip python3.zip
@@ -212,6 +218,9 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="e2openplugin-OpenWebif"
 		PKG_="OpenWebif"
 		VER="750db9715515c0fadb5f0c64e39dac21a1695bba"
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
+		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/$VER.zip
 		unzip $VER.zip
 		rm $VER.zip
@@ -224,7 +233,7 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		./create_ipk.sh
 		ar -x *.ipk
 		tar -xvf data.tar.gz
-		mv -f usr/lib/enigma2/python/Plugins/Extensions/$PKG_ $INSTALL_E2DIR/lib/enigma2/python/Plugins/Extensions # It's right
+		mv -f usr/lib/enigma2/python/Plugins/Extensions/$PKG_ $prefix1/Extensions
 		rm -rf debian-binary usr *.gz *.ipk
 		cd ..
 	fi
@@ -240,8 +249,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="e2openplugin-SetPicon"
 		PKG_="SetPicon"
 		VER="6b777ed10fba7a825ba99ca8a27f6c381dee6d16"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/$VER.zip
 		unzip $VER.zip
@@ -266,8 +275,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="e2openplugin-SimpleUmount"
 		PKG_="SimpleUmount"
 		VER="c8517274748ebe7789b03cfcb4ff142332e7ea02"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/$VER.zip
 		unzip $VER.zip
@@ -291,8 +300,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="e2openplugin-Foreca"
 		PKG_="Foreca"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/refs/heads/python3.zip
 		unzip python3.zip
@@ -316,8 +325,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="enigma2-plugin-youtube"
 		PKG_="YouTube"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/Taapat/$PKG/archive/refs/heads/master.zip
 		unzip master.zip
@@ -338,8 +347,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="e2openplugin-OscamStatus"
 		PKG_="OscamStatus"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
 		wget https://github.com/E2OpenPlugins/$PKG/archive/refs/heads/master.zip
 		unzip master.zip
@@ -363,13 +372,14 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="enigma2-plugin-extensions-epgimport"
 		PKG_="EPGImport"
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
-		wget https://github.com/OpenPLi/$PKG/archive/refs/heads/master.zip
-		unzip -x master.zip
-		rm master.zip
-		mv $PKG-master $PKG
+		VER="71e3e1ea42f88d6b860425a587bac5c396412d0d"
+		wget https://github.com/OpenPLi/$PKG/archive/$VER.zip
+		unzip -x $VER.zip
+		rm $VER.zip
+		mv $PKG-$VER $PKG
 		cd ../..
 		cp -fv patches/epgimport.patch plugins/e2openplugins/$PKG
 		cd plugins/e2openplugins/$PKG
@@ -389,8 +399,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		PKG="enigma2-plugin-mountmanager"
 		PKG_="MountManager"
 		VER="342ac9a126533a8582f5f45ed2e0c8ac9c322fa0"
-		if [ -d $prefix3/$PKG_ ]; then
-			rm -rf $PKG_
+		if [ -d $prefix1/SystemPlugins/$PKG_ ]; then
+			rm -rf $prefix1/SystemPlugins/$PKG_
 		fi
 		wget https://github.com/Dima73/$PKG/archive/$VER.zip
 		unzip $VER.zip
@@ -417,42 +427,17 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 		echo ""
 		PKG="e2iplayer"
 		PKG_="IPTVPlayer"
-		PKG__="E2IPlayer"
-		VER="8f8f7a85a2d22c0c1af0d6d08e8e79ca53a517d9"
-#		rm -f /usr/lib/librtmp.so.1
-		if [ -d $prefix1/$PKG_ ]; then
-			rm -rf $PKG_
+		VER="f4aa32a2fbe92e0ca8cf5c1121f4e3f2d60d7e86"
+		if [ -d $prefix1/Extensions/$PKG_ ]; then
+			rm -rf $prefix1/Extensions/$PKG_
 		fi
-		wget https://gitlab.com/zadmario/e2iplayer/-/archive/$VER/e2iplayer-$VER.zip
-		unzip $PKG-$VER.zip
-		rm $PKG-$VER.zip
-		mv $PKG-$VER $PKG
+		git clone https://github.com/oe-mirrors/e2iplayer.git
 		cd ../..
-		cp -rv pre/icons plugins/e2openplugins/$PKG/$PKG_
-		cp -fv patches/$PKG__.patch plugins/e2openplugins/$PKG
-		cp -fv patches/E2IPlayer_4k_dimension.patch plugins/e2openplugins/$PKG
+		cp -fv patches/$PKG_.patch plugins/e2openplugins/$PKG
 		cd plugins/e2openplugins/$PKG
-		patch -p1 < $PKG__.patch
-		# Patch and resize if you have 4K display.
-		#DSP=`xdpyinfo -display :0.0 2>/dev/null | grep dimensions | egrep -o "[0-9]+x[0-9]+ pixels" | egrep -o "[0-9]+x[0-9]+"`
-		if [ "$DSP" = "3840x2160" ]; then
-			echo ""
-			echo "*********************************** 4K display *************************************"
-			echo ""
-			if [ -f resize.sh ]; then
-				rm -f resize.sh
-			fi
-			patch -p1 < E2IPlayer_4k_dimension.patch
-			chmod 755 resize.sh
-			./resize.sh
-		else
-			echo ""
-			echo "*********************************** HD display *************************************"
-			echo ""
-		fi
-		rm -f IPTVPlayer/locale/ru/LC_MESSAGES/.gitkeep
+		git reset --hard $VER
+		patch -p1 < $PKG_.patch
 		pip3.9 --disable-pip-version-check install $prefix2/$PKG
-		cp -rfv IPTVPlayer/locale $INSTALL_E2DIR/lib/enigma2/python/Plugins/Extensions/$PKG_
 		if grep "config.plugins.iptvplayer.wgetpath=/usr/bin/wget" $INSTALL_E2DIR/etc/enigma2/settings; then
 			echo ""
 			echo ""
@@ -463,7 +448,6 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 			echo "config.plugins.iptvplayer.autoCheckForUpdate=false" >> $INSTALL_E2DIR/etc/enigma2/settings
 			echo "config.plugins.iptvplayer.deleteIcons=0" >> $INSTALL_E2DIR/etc/enigma2/settings
 			echo "config.plugins.iptvplayer.downgradePossible=true" >> $INSTALL_E2DIR/etc/enigma2/settings
-			echo "config.plugins.iptvplayer.dukpath=$INSTALL_E2DIR/lib/enigma2/python/Plugins/Extensions/$PKG_/bin/duk" >> $INSTALL_E2DIR/etc/enigma2/settings
 			echo "config.plugins.iptvplayer.possibleUpdateType=sourcecode" >> $INSTALL_E2DIR/etc/enigma2/settings
 			echo "config.plugins.iptvplayer.showinMainMenu=true" >> $INSTALL_E2DIR/etc/enigma2/settings
 			echo "config.plugins.iptvplayer.uchardetpath=/usr/bin/uchardet" >> $INSTALL_E2DIR/etc/enigma2/settings
@@ -473,11 +457,8 @@ if [ -d plugins ]; then # This is the lock from the unpredictable script actions
 
 	cd ../../..
 
-	rsync -a --remove-source-files $prefix3/Extensions/ $prefix1/Extensions/
-	rsync -a --remove-source-files $prefix3/SystemPlugins/ $prefix1/SystemPlugins/
-
-	rm -rf $prefix3/Extensions
-	rm -rf $prefix3/SystemPlugins
+	ln -sf $prefix3/Extensions/* $prefix1/Extensions
+	ln -sf $prefix3/SystemPlugins/* $prefix1/SystemPlugins
 
 	# Copy files to $INSTALL_E2DIR
 	echo ""

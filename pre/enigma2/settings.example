@@ -203,7 +203,6 @@ config.plugins.iptvplayer.captcha_bypass_pay=2captcha.com
 config.plugins.iptvplayer.deleteIcons=0
 config.plugins.iptvplayer.disable_live=true
 config.plugins.iptvplayer.downgradePossible=true
-config.plugins.iptvplayer.dukpath=/usr/local/e2/lib/enigma2/python/Plugins/Extensions/IPTVPlayer/bin/duk
 config.plugins.iptvplayer.osk_type=system
 config.plugins.iptvplayer.possibleUpdateType=sourcecode
 config.plugins.iptvplayer.showinMainMenu=true

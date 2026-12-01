@@ -3402,7 +3402,7 @@ diff -ruN o/lib/dvb/demux.h pc/lib/dvb/demux.h
  {
 diff -ruN o/lib/dvb/dvb.cpp pc/lib/dvb/dvb.cpp
 --- o/lib/dvb/dvb.cpp	2026-01-07 12:56:09.000000000 +0300
-+++ pc/lib/dvb/dvb.cpp	2026-01-07 15:19:42.000000000 +0300
++++ pc/lib/dvb/dvb.cpp	2026-10-30 14:51:00.088496203 +0300
 @@ -100,7 +100,14 @@
  		if (eDVBAdapterLinux::isusb(num_adapter))
  		{
@@ -3419,7 +3419,66 @@ diff -ruN o/lib/dvb/dvb.cpp pc/lib/dvb/dvb.cpp
  		}
  		num_adapter++;
  	}
-@@ -1632,6 +1639,22 @@
+@@ -387,26 +394,27 @@
+ 
+ 	eDebug("[eDVBUsbAdapter] linking adapter%d/frontend0 to vtuner%d", nr, vtunerid);
+ 
+-	switch (fe_info.type)
++	if (prop[0].u.buffer.len > 0)
+ 	{
+-	case FE_QPSK:
+-		strcpy(type,"DVB-S2");
+-		break;
+-	case FE_QAM:
+-		strcpy(type,"DVB-C");
+-		break;
+-	case FE_OFDM:
+-		if (fe_info.caps & FE_CAN_2G_MODULATION)
+-			strcpy(type,"DVB-T2");
+-		else
+-			strcpy(type,"DVB-T");
+-		break;
+-	case FE_ATSC:
+-		strcpy(type,"ATSC");
+-		break;
+-	default:
+-		eDebug("[eDVBUsbAdapter] Frontend type 0x%x not supported", fe_info.type);
+-		goto error;
++		bool has_dvbs2 = false, has_dvbs = false;
++		for (unsigned int i = 0; i < prop[0].u.buffer.len; i++)
++		{
++			if (prop[0].u.buffer.data[i] == SYS_DVBS2) has_dvbs2 = true;
++			if (prop[0].u.buffer.data[i] == SYS_DVBS) has_dvbs = true;
++		}
++		if (has_dvbs2 || has_dvbs) strcpy(type, "DVB-S2");
++		else strcpy(type, "DVB-T2");
++	}
++	else
++	{
++		switch (fe_info.type)
++		{
++		case FE_QPSK: strcpy(type, "DVB-S2"); break;
++		case FE_QAM:  strcpy(type, "DVB-C"); break;
++		case FE_OFDM: strcpy(type, "DVB-T2"); break;
++		case FE_ATSC: strcpy(type, "ATSC"); break;
++		default: eDebug("[eDVBUsbAdapter] Frontend type 0x%x not supported", fe_info.type); goto error;
++		}
+ 	}
+ 
+ #if _IOC_NONE > 0				/* MIPS receivers return _IOC_NONE=1 */
+@@ -430,6 +438,11 @@
+ #endif
+ #define VTUNER_SET_DELSYS      32
+ #define VTUNER_SET_ADAPTER     33
++	if (strcmp(type, "DVB-S") == 0 || strcmp(type, "DVB-S2") == 0)
++	{
++		fe_info.caps = static_cast<fe_caps>(fe_info.caps | FE_CAN_INVERSION_AUTO | FE_CAN_FEC_AUTO | FE_CAN_QPSK | FE_CAN_2G_MODULATION);
++	}
++
+ 	ioctl(vtunerFd, VTUNER_SET_NAME, name);
+ 	ioctl(vtunerFd, VTUNER_SET_TYPE, type);
+ 	ioctl(vtunerFd, VTUNER_SET_FE_INFO, &fe_info);
+@@ -1632,6 +1645,22 @@
  	return false;
  }
  
@@ -3442,7 +3501,7 @@ diff -ruN o/lib/dvb/dvb.cpp pc/lib/dvb/dvb.cpp
  class eDVBChannelFilePush: public eFilePushThread
  {
  public:
-@@ -2253,7 +2276,7 @@
+@@ -2253,7 +2282,7 @@
  
  RESULT eDVBChannel::getDemux(ePtr<iDVBDemux> &demux, int cap)
  {
@@ -3451,7 +3510,7 @@ diff -ruN o/lib/dvb/dvb.cpp pc/lib/dvb/dvb.cpp
  
  	eDebug("[eDVBChannel] getDemux cap=%02X", cap);
  
-@@ -2327,23 +2350,11 @@
+@@ -2327,23 +2356,11 @@
  	m_source = source;
  	m_tstools.setSource(m_source, streaminfo_file);
  
@@ -3478,7 +3537,7 @@ diff -ruN o/lib/dvb/dvb.cpp pc/lib/dvb/dvb.cpp
  	}
  
  	m_pvr_thread = new eDVBChannelFilePush(m_source->getPacketSize());
-@@ -2371,7 +2382,7 @@
+@@ -2371,7 +2388,7 @@
  	}
  	if (m_pvr_fd_dst >= 0)
  	{
@@ -3852,7 +3911,7 @@ diff -ruN o/lib/dvb/filepush.h pc/lib/dvb/filepush.h
  
 diff -ruN o/lib/dvb/frontend.cpp pc/lib/dvb/frontend.cpp
 --- o/lib/dvb/frontend.cpp	2026-01-07 15:18:21.000000000 +0300
-+++ pc/lib/dvb/frontend.cpp	2026-01-07 15:19:42.000000000 +0300
++++ pc/lib/dvb/frontend.cpp	2026-10-30 14:53:23.112501675 +0300
 @@ -562,6 +562,7 @@
  	,m_state(stateClosed), m_timeout(0), m_tuneTimer(0)
  {
@@ -3869,7 +3928,28 @@ diff -ruN o/lib/dvb/frontend.cpp pc/lib/dvb/frontend.cpp
  		return -1;
  	}
  	static bool old_fp = (::ioctl(fp, FP_IOCTL_GET_ID) < 0);
-@@ -3241,6 +3241,7 @@
+@@ -3140,11 +3140,15 @@
+ 	m_enabled = enabled;
+ 	strncpy(m_description, descr, sizeof(m_description) - 1);
+ 
+-	// HACK.. the rotor workaround is neede for all NIMs with LNBP21 voltage regulator...
+-	m_need_rotor_workaround = !!strstr(m_description, "Alps BSBE1") ||
+-		!!strstr(m_description, "Alps BSBE2") ||
+-		!!strstr(m_description, "Alps -S") ||
+-		!!strstr(m_description, "BCM4501");
++	if (m_delsys[SYS_DVBS] || m_delsys[SYS_DVBS2] || isDVBS2)
++	{
++		m_need_rotor_workaround = true;
++	}
++	else
++	{
++		m_need_rotor_workaround = false;
++	}
++
+ 	if (isDVBS2)
+ 	{
+ 		/* HACK for legacy dvb api without DELSYS support */
+@@ -3241,6 +3245,7 @@
  		case SYS_DVBT2:		ss << " DVBT2"; break;
  		case SYS_TURBO:		ss << " TURBO"; break;
  		case SYS_DTMB:		ss << " DTMB"; break;
@@ -3939,6 +4019,33 @@ diff -ruN o/lib/dvb/pmtparse.h pc/lib/dvb/pmtparse.h
  	};
  
  	struct audioStream
+diff -ruN o/lib/dvb/sec.cpp pc/lib/dvb/sec.cpp
+--- o/lib/dvb/sec.cpp	2026-01-07 15:18:21.000000000 +0300
++++ pc/lib/dvb/sec.cpp	2026-10-30 20:33:13.891400781 +0300
+@@ -992,7 +992,6 @@
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::MEASURE_IDLE_INPUTPOWER, 0) );
+ 					compare.val = 0;
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::IF_MEASURE_IDLE_WAS_NOT_OK_GOTO, compare) );
+-			////////////////////////////
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::SET_ROTOR_DISEQC_RETRYS, m_params[MOTOR_COMMAND_RETRIES]) );  // 2 retries
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::INVALIDATE_CURRENT_ROTORPARMS) );
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::SEND_DISEQC, diseqc) );
+@@ -1009,7 +1008,6 @@
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::GOTO, -4) );  // goto loop start
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::IF_NO_MORE_ROTOR_DISEQC_RETRYS_GOTO, turn_fast ? 10 : 9 ) );  // timeout .. we assume now the rotor is already at the correct position
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::GOTO, -8) );  // goto loop start
+-			////////////////////
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::SET_ROTOR_MOVING) );
+ 					if (turn_fast)
+ 						sec_sequence.push_back( eSecCommand(eSecCommand::SET_VOLTAGE, VOLTAGE(18)) );
+@@ -1022,7 +1020,6 @@
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::IF_INPUTPOWER_DELTA_GOTO, cmd ) );
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::IF_TIMEOUT_GOTO, +2 ) );  // timeout ? this should never happen
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::GOTO, -4) );  // running loop start
+-			/////////////////////
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::UPDATE_CURRENT_ROTORPARAMS) );
+ 					sec_sequence.push_back( eSecCommand(eSecCommand::SET_ROTOR_STOPPED) );
+ 				}
 diff -ruN o/lib/dvb/volume.cpp pc/lib/dvb/volume.cpp
 --- o/lib/dvb/volume.cpp	2026-01-07 12:56:09.000000000 +0300
 +++ pc/lib/dvb/volume.cpp	2026-01-07 15:19:42.000000000 +0300
@@ -5500,8 +5607,8 @@ diff -ruN o/lib/gdi/post.h pc/lib/gdi/post.h
 +/* end of post.h */
 diff -ruN o/lib/gdi/xineLib.cpp pc/lib/gdi/xineLib.cpp
 --- o/lib/gdi/xineLib.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ pc/lib/gdi/xineLib.cpp	2026-10-11 22:30:09.735095087 +0300
-@@ -0,0 +1,994 @@
++++ pc/lib/gdi/xineLib.cpp	2026-10-12 11:19:35.781248283 +0300
+@@ -0,0 +1,993 @@
 +#include <fstream>
 +#include <lib/gdi/xineLib.h>
 +#include <lib/base/eenv.h>
@@ -5811,7 +5918,6 @@ diff -ruN o/lib/gdi/xineLib.cpp pc/lib/gdi/xineLib.cpp
 +		xine_dispose(stream);
 +		stream = NULL;
 +	}
-+
 +
 +	if (this->postplugins)
 +		rewire_posts_unload();
@@ -6759,6 +6865,139 @@ diff -ruN o/lib/python/Components/ActionMap.py pc/lib/python/Components/ActionMa
  				# Check if this is a tuple.
  				if isinstance(funchelp, tuple):
  					if queryKeyBinding(context, action):
+diff -ruN o/lib/python/Components/apply_fix.py pc/lib/python/Components/apply_fix.py
+--- o/lib/python/Components/apply_fix.py	1970-01-01 03:00:00.000000000 +0300
++++ pc/lib/python/Components/apply_fix.py	2026-10-30 13:38:57.228202472 +0300
+@@ -0,0 +1,129 @@
++import os
++
++def patch_file(filename, old_text, new_text):
++    if not os.path.exists(filename):
++        print(f"[-] Файл не найден: {filename}")
++        return False
++    with open(filename, 'r', encoding='utf-8') as f:
++        content = f.read()
++    if old_text in content:
++        content = content.replace(old_text, new_text)
++        with open(filename, 'w', encoding='utf-8') as f:
++            f.write(content)
++        print(f"[+] Файл {filename} успешно обновлен.")
++        return True
++    elif new_text in content:
++        print(f"[!] Файл {filename} уже содержит изменения.")
++        return True
++    else:
++        print(f"[-] Не удалось найти целевой участок в {filename}. Возможно, код изменен.")
++        return False
++
++# --- 1. Патч для NimManager.py ---
++nim_old = '''	def isMultistream(self):
++	multistream = self.frontend_id is not None and eDVBResourceManager.getInstance().frontendIsMultistream(self.frontend_id) or False
++	# HACK due to poor support for VTUNER_SET_FE_INFO
++	# When vtuner does not accept fe_info we have to fallback to detection using tuner name
++	# More tuner names will be added when confirmed as multistream (FE_CAN_MULTISTREAM)
++	if not multistream and "TBS" in self.description:
++	    multistream = True
++	return multistream'''
++
++nim_new = '''	def isMultistream(self):
++	multistream = self.frontend_id is not None and eDVBResourceManager.getInstance().frontendIsMultistream(self.frontend_id) or False
++	if not multistream and (self.type == "DVB-S2X" or (self.description and "tbs" in self.description.upper())):
++	    multistream = True
++	return multistream'''
++
++# --- 2. Патч для dvb.cpp ---
++dvb_old = '''	switch (fe_info.type)
++    {
++    case FE_QPSK:
++	strcpy(type,"DVB-S2");
++	break;
++    case FE_QAM:
++	strcpy(type,"DVB-C");
++	break;
++    case FE_OFDM:
++	if (fe_info.caps & FE_CAN_2G_MODULATION)
++	    strcpy(type,"DVB-T2");
++	else
++	    strcpy(type,"DVB-T");
++	break;
++    case FE_ATSC:
++	strcpy(type,"ATSC");
++	break;
++    default:
++	eDebug("[eDVBUsbAdapter] Frontend type 0x%x not supported", fe_info.type);
++	goto error;
++    }'''
++
++dvb_new = '''	if (prop.u.buffer.len > 0)
++    {
++	bool has_dvbs2 = false, has_dvbs = false;
++	for (unsigned int i = 0; i < prop.u.buffer.len; i++)
++	{
++	    if (prop.u.buffer.data[i] == SYS_DVBS2) has_dvbs2 = true;
++	    if (prop.u.buffer.data[i] == SYS_DVBS) has_dvbs = true;
++	}
++	if (has_dvbs2 || has_dvbs) strcpy(type, "DVB-S2");
++	else strcpy(type, "DVB-T2");
++    }
++    else
++    {
++	switch (fe_info.type)
++	{
++	case FE_QPSK: strcpy(type, "DVB-S2"); break;
++	case FE_QAM:  strcpy(type, "DVB-C"); break;
++	case FE_OFDM: strcpy(type, "DVB-T2"); break;
++	case FE_ATSC: strcpy(type, "ATSC"); break;
++	default: eDebug("[eDVBUsbAdapter] Frontend type 0x%x not supported", fe_info.type); goto error;
++	}
++    }'''
++
++dvb_old_ioctl = '''	ioctl(vtunerFd, VTUNER_SET_NAME, name);'''
++
++dvb_new_ioctl = '''	if (strcmp(type, "DVB-S") == 0 || strcmp(type, "DVB-S2") == 0)
++    {
++	fe_info.caps |= (FE_CAN_INVERSION_AUTO | FE_CAN_FEC_AUTO | FE_CAN_QPSK | FE_CAN_2G_MODULATION);
++    }
++
++    ioctl(vtunerFd, VTUNER_SET_NAME, name);'''
++
++# --- 3. Патч для frontend.cpp ---
++fe_old = '''	// HACK.. the rotor workaround is neede for all NIMs with LNBP21 voltage regulator...
++    m_need_rotor_workaround = !Istrstr(m_description, "Alps BSBE1") ||
++	!Istrstr(m_description, "Alps BSBE2") ||
++	!Istrstr(m_description, "Alps -S") ||
++	!Istrstr(m_description, "BCM4501");'''
++
++fe_new = '''	if (m_delsys[SYS_DVBS] || m_delsys[SYS_DVBS2] || isDVBS2)
++    {
++	m_need_rotor_workaround = true;
++    }
++    else
++    {
++	m_need_rotor_workaround = false;
++    }'''
++
++# --- 4. Патч для sec.cpp ---
++sec_old = '''				if (sat.no_rotor_command_on_tune && !rotor)
++		{
++		    eSecDebugNoSimulate("[eDVBSatelliteEquipmentControl] no rotor but no_rotor_command_on_tune is set.. ignore lnb %d", idx);
++		    satcount = old_satcount;
++		    continue;
++		}'''
++
++sec_new = '''				if (sat.no_rotor_command_on_tune && !rotor)
++		{
++		    rotor = true;
++		}'''
++
++# Выполнение модификации
++print("[*] Запуск автоматического патча для OpenPLi-PC...")
++patch_file("NimManager.py", nim_old, nim_new)
++patch_file("dvb.cpp", dvb_old, dvb_new)
++patch_file("dvb.cpp", dvb_old_ioctl, dvb_new_ioctl)
++patch_file("frontend.cpp", fe_old, fe_new)
++patch_file("sec.cpp", sec_old, sec_new)
++print("[*] Процесс завершен.")
 diff -ruN o/lib/python/Components/AVSwitch.py pc/lib/python/Components/AVSwitch.py
 --- o/lib/python/Components/AVSwitch.py	2026-01-07 12:56:09.000000000 +0300
 +++ pc/lib/python/Components/AVSwitch.py	2026-01-07 15:19:42.000000000 +0300
@@ -7048,7 +7287,7 @@ diff -ruN o/lib/python/Components/Network.py pc/lib/python/Components/Network.py
  			print("[Network] cidr invalid: %d" % cidr)
 diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimManager.py
 --- o/lib/python/Components/NimManager.py	2026-01-07 12:56:09.000000000 +0300
-+++ pc/lib/python/Components/NimManager.py	2026-01-07 15:19:42.000000000 +0300
++++ pc/lib/python/Components/NimManager.py	2026-10-30 13:55:58.114751970 +0300
 @@ -582,7 +582,7 @@
  	def getTunerTypesEnabled(self):
  		try:
@@ -7073,7 +7312,19 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  			if self.isMultiType():
  				return self.multi_type[self.config.multiType.value]
  		except:
-@@ -694,8 +694,8 @@
+@@ -663,10 +663,7 @@
+ 
+ 	def isMultistream(self):
+ 		multistream = self.frontend_id is not None and eDVBResourceManager.getInstance().frontendIsMultistream(self.frontend_id) or False
+-		# HACK due to poor support for VTUNER_SET_FE_INFO
+-		# When vtuner does not accept fe_info we have to fallback to detection using tuner name
+-		# More tuner names will be added when confirmed as multistream (FE_CAN_MULTISTREAM)
+-		if not multistream and "TBS" in self.description:
++		if not multistream and (self.type == "DVB-S2X" or (self.description and "tbs" in self.description.upper())):
+ 			multistream = True
+ 		return multistream
+ 
+@@ -694,8 +691,8 @@
  		return self.isFBCTuner() and self.is_fbc[1] != 1
  
  	def getFriendlyType(self):
@@ -7084,7 +7335,7 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  			return "%s %s" % (_("Combined") if self.combined else _("MultiType"), returnValue if returnValue == 'ATSC' else "DVB-%s" % returnValue)
  		return self.getType() or _("empty")
  
-@@ -929,10 +929,10 @@
+@@ -929,10 +926,10 @@
  				entries[current_slot]["name"] = _("N/A")
  				entries[current_slot]["isempty"] = True
  		nimfile.close()
@@ -7097,7 +7348,7 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  			if not ("name" in entry and "type" in entry):
  				entry["name"] = _("N/A")
  				entry["type"] = None
-@@ -1061,7 +1061,7 @@
+@@ -1061,7 +1058,7 @@
  						nimHaveRotor = True
  						break
  				if not nimHaveRotor:
@@ -7106,7 +7357,7 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  						lnb_num = int(sat.lnb.value)
  						diseqcmode = lnb_num and mode.advanced.lnb[lnb_num].diseqcMode.value or ""
  						if diseqcmode == "1_2":
-@@ -1092,7 +1092,7 @@
+@@ -1092,7 +1089,7 @@
  					if lnb_num != 0 and nim.advanced.lnb[lnb_num].lof.value == "unicable":
  						return True
  				if not is_unicable:
@@ -7115,7 +7366,25 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  						lnb_num = int(sat.lnb.value)
  						if lnb_num != 0 and nim.advanced.lnb[lnb_num].lof.value == "unicable":
  							return True
-@@ -1342,7 +1342,7 @@
+@@ -1163,6 +1160,8 @@
+ 				if dm == "positioner_select":
+ 					userSatlist = nim.userSatellitesList.value
+ 					userSatlist = userSatlist.replace("]", "").replace("[", "")
++					if not userSatlist or userSatlist == "":
++						return self.satList
+ 					for x in self.satList:
+ 						sat_str = str(x[0])
+ 						if userSatlist and ("," not in userSatlist and sat_str == userSatlist) or ((', ' + sat_str + ',' in userSatlist) or (userSatlist.startswith(sat_str + ',')) or (userSatlist.endswith(', ' + sat_str))):
+@@ -1180,6 +1179,8 @@
+ 					if int(nim.advanced.sat[x].lnb.value) != 0:
+ 						userSatlist = nim.advanced.sat[x].userSatellitesList.value
+ 						userSatlist = userSatlist.replace("]", "").replace("[", "")
++						if not userSatlist or userSatlist == "":
++							return self.satList
+ 						for user_sat in self.satList:
+ 							sat_str = str(user_sat[0])
+ 							if userSatlist and ("," not in userSatlist and sat_str == userSatlist) or ((', ' + sat_str + ',' in userSatlist) or (userSatlist.startswith(sat_str + ',')) or (userSatlist.endswith(', ' + sat_str))) and user_sat not in list:
+@@ -1342,7 +1343,7 @@
  	lnb_choices_default = "universal_lnb"
  
  	prio_list = [("-1", _("Auto"))]
@@ -7124,7 +7393,7 @@ diff -ruN o/lib/python/Components/NimManager.py pc/lib/python/Components/NimMana
  		description = ""
  		if prio == 0:
  			description = _(" (disabled)")
-@@ -1807,7 +1807,7 @@
+@@ -1807,7 +1808,7 @@
  			createATSCConfig(nim, slot_id)
  
  		if slot.isMultiType() and not hasattr(nim, "multiType"):

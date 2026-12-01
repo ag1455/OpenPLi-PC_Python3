@@ -1,0 +1,790 @@
+diff -ruN o/Backup/iptvupdate/updatemainwindow.py pc/Backup/iptvupdate/updatemainwindow.py
+--- o/Backup/iptvupdate/updatemainwindow.py	2026-11-30 11:15:39.622303233 +0300
++++ pc/Backup/iptvupdate/updatemainwindow.py	2026-11-30 12:25:34.755654678 +0300
+@@ -323,7 +323,7 @@
+         if os_path.isfile(newVerFile):
+             verPattern = self.VERSION_PATTERN
+         else:
+-            newVerFile = os_path.join(newVerPath, 'version.pyo')
++            newVerFile = os_path.join(newVerPath, 'version.pyc')
+             verPattern = '([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)'
+ 
+         try:
+diff -ruN o/Backup/setup/iptvsetupimpl.py pc/Backup/setup/iptvsetupimpl.py
+--- o/Backup/setup/iptvsetupimpl.py	2026-11-30 11:15:39.628302949 +0300
++++ pc/Backup/setup/iptvsetupimpl.py	2026-11-30 12:25:34.756654631 +0300
+@@ -487,7 +487,7 @@
+                 return True, False
+             else:
+                 return False, True
+-        self.workingObj = CCmdValidator(self.getFFmpegVerFinished, _verValidator, ['/iptvplayer_rootfs/usr/bin/ffmpeg -version', 'ffmpeg -version'])
++        self.workingObj = CCmdValidator(self.getFFmpegVerFinished, _verValidator, ['/usr/bin/ffmpeg -version', 'ffmpeg -version'])
+         self.workingObj.start()
+ 
+     def getFFmpegVerFinished(self, stsTab, dataTab):
+diff -ruN o/IPTVPlayer/components/iptvconfig.py pc/IPTVPlayer/components/iptvconfig.py
+--- o/IPTVPlayer/components/iptvconfig.py	2026-11-30 11:15:39.631302807 +0300
++++ pc/IPTVPlayer/components/iptvconfig.py	2026-11-30 14:51:42.418548323 +0300
+@@ -70,7 +70,7 @@
+ # see ConfigMenu) or the one long list it always was before
+ config.plugins.iptvplayer.configMenuView = ConfigSelection(default="categories", choices=[("list", _("Long list")), ("categories", _("Categories"))])
+ # legacy attributes are kept only to seed the renamed options (the settings-file key is the attribute name)
+-config.plugins.iptvplayer.NaszaSciezka = ConfigDirectory(default="/hdd/movie/")  # , fixed_size = False)
++config.plugins.iptvplayer.NaszaSciezka = ConfigDirectory(default="/media/hdd/movie/")  # , fixed_size = False)
+ config.plugins.iptvplayer.DownloadsDir = ConfigDirectory(default=config.plugins.iptvplayer.NaszaSciezka.value)  # , fixed_size = False)
+ config.plugins.iptvplayer.bufferingPath = ConfigDirectory(default=config.plugins.iptvplayer.DownloadsDir.value)  # , fixed_size = False)
+ # not shown: the folder CacheDir / bufferingPath had before a start without its storage rerouted it (see IPTVPlayerWidget)
+@@ -155,7 +155,7 @@
+ # "extended" opts into that full list instead
+ config.plugins.iptvplayer.moviePlayerPickerMode = ConfigSelection(default="standard", choices=[("standard", _("Standard")), ("extended", _("Extended"))])
+ 
+-config.plugins.iptvplayer.SciezkaCache = ConfigDirectory(default="/hdd/IPTVCache/")  # , fixed_size = False)
++config.plugins.iptvplayer.SciezkaCache = ConfigDirectory(default="/etc/enigma2/IPTVCache/")  # , fixed_size = False)
+ config.plugins.iptvplayer.CacheDir = ConfigDirectory(default=config.plugins.iptvplayer.SciezkaCache.value)  # , fixed_size = False)
+ config.plugins.iptvplayer.NaszaTMP = ConfigDirectory(default="/tmp/")  # , fixed_size = False)
+ config.plugins.iptvplayer.TmpDir = ConfigDirectory(default=config.plugins.iptvplayer.NaszaTMP.value)  # , fixed_size = False)
+@@ -210,9 +210,9 @@
+ config.plugins.iptvplayer.prijevodi_password = ConfigSecret(default="", fixed_size=False)
+ 
+ config.plugins.iptvplayer.debugprint = ConfigSelection(default="", choices=[("", _("No")), ("console", _("Yes, to console")),
+-                                                                            ("debugfile", _("Yes, to file /hdd/iptv.dbg")),
++                                                                            ("debugfile", _("Yes, to file /tmp/iptv.dbg")),
+                                                                             ("/tmp/iptv.dbg", _("Yes, to file /tmp/iptv.dbg")),
+-                                                                            ("/home/root/logs/iptv.dbg", _("Yes, to file /home/root/logs/iptv.dbg")),
++                                                                            ("/media/hdd/logs/iptv.dbg", _("Yes, to file /media/hdd/logs/dbg")),
+                                                                             ])
+ config.plugins.iptvplayer.debug_clear_on_start = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.debug_max_size = ConfigSelection(default="0", choices=[
+diff -ruN o/IPTVPlayer/hosts/hosturllist.py pc/IPTVPlayer/hosts/hosturllist.py
+--- o/IPTVPlayer/hosts/hosturllist.py	2026-11-30 11:15:39.677300632 +0300
++++ pc/IPTVPlayer/hosts/hosturllist.py	2026-11-30 12:25:34.756654631 +0300
+@@ -48,7 +48,7 @@
+ ###################################################
+ # Config options for HOST
+ ###################################################
+-config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/hdd/")
++config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/media/hdd/")
+ config.plugins.iptvplayer.grupujurllist = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.sortuj = ConfigYesNo(default=True)
+ 
+diff -ruN o/IPTVPlayer/hosts/hostwebhuplayer.py pc/IPTVPlayer/hosts/hostwebhuplayer.py
+--- o/IPTVPlayer/hosts/hostwebhuplayer.py	2026-11-30 11:15:39.678300585 +0300
++++ pc/IPTVPlayer/hosts/hostwebhuplayer.py	2026-11-30 12:37:58.454989223 +0300
+@@ -37,8 +37,8 @@
+ ###################################################
+ # Config options for HOST
+ ###################################################
+-config.plugins.iptvplayer.webhuplayer_dir = ConfigText(default="/hdd/webhuplayer", fixed_size=False)
+-config.plugins.iptvplayer.webmedia_dir = ConfigText(default="/hdd/webmedia", fixed_size=False)
++config.plugins.iptvplayer.webhuplayer_dir = ConfigText(default="/media/hdd/webhuplayer", fixed_size=False)
++config.plugins.iptvplayer.webmedia_dir = ConfigText(default="/media/hdd/webmedia", fixed_size=False)
+ 
+ 
+ def GetConfigList():
+diff -ruN o/IPTVPlayer/hosts/hostwebstream.py pc/IPTVPlayer/hosts/hostwebstream.py
+--- o/IPTVPlayer/hosts/hostwebstream.py	2026-11-30 11:15:39.679300537 +0300
++++ pc/IPTVPlayer/hosts/hostwebstream.py	2026-11-30 12:25:34.757654584 +0300
+@@ -52,7 +52,7 @@
+ config.plugins.iptvplayer.windy_api_key = ConfigSecret(default="", fixed_size=False)
+ config.plugins.iptvplayer.fake_separator = ConfigSelection(default=" ", choices=[(" ", " ")])
+ # folder of the user lists, shared with the urllist and YouTube hosts (same key, same default)
+-config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/hdd/")
++config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/media/hdd/")
+ 
+ # rmfon.pl station list (megawypas radio): fetched once per half hour
+ _RMFON_CACHE = {'time': 0, 'stations': []}
+diff -ruN o/IPTVPlayer/hosts/hostxxx.py pc/IPTVPlayer/hosts/hostxxx.py
+--- o/IPTVPlayer/hosts/hostxxx.py	2026-11-30 11:15:39.685300254 +0300
++++ pc/IPTVPlayer/hosts/hostxxx.py	2026-11-30 12:38:34.160324930 +0300
+@@ -91,7 +91,7 @@
+ ###################################################
+ config.plugins.iptvplayer.xxx4k = ConfigYesNo(default=True)
+ # the PIN settings (xxxwymagajpin/xxxownpin/xxxpincode before) are the per-host PIN of components/iptvhostpin.py now
+-config.plugins.iptvplayer.xxxlist = ConfigDirectory(default="/hdd/")
++config.plugins.iptvplayer.xxxlist = ConfigDirectory(default="/media/hdd/")
+ config.plugins.iptvplayer.xxxsortuj = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.xxxsearch = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.xxxsortmfc = ConfigYesNo(default=True)
+@@ -111,8 +111,8 @@
+ config.plugins.iptvplayer.xxxselftest_thumbs = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.xxxselftest_link = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.xxxselftest_stream = ConfigYesNo(default=True)
+-config.plugins.iptvplayer.xxxselftest_report = ConfigSelection(default="/tmp/", choices=[("/tmp/", "/tmp/xxxselftest.txt"), ("/hdd/", "/hdd/xxxselftest.txt"),
+-	("/home/root/logs/", "/home/root/logs/xxxselftest.txt"), ("config", _("E2iPlayer config folder"))])
++config.plugins.iptvplayer.xxxselftest_report = ConfigSelection(default="/tmp/", choices=[("/tmp/", "/tmp/xxxselftest.txt"), ("/media/hdd/", "/media/hdd/xxxselftest.txt"),
++	("/media/hdd/logs/", "/media/hdd/logs/xxxselftest.txt"), ("config", _("E2iPlayer config folder"))])
+ config.plugins.iptvplayer.best_quality = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.xxxmkv = ConfigYesNo(default=False)
+ # not "fotka": that is the name of the site switch of FOTKA-PL-KAMERKI (SITEDATA_CAMS, a Yes/No) and replaced this one
+diff -ruN o/IPTVPlayer/hosts/hostyoutube.py pc/IPTVPlayer/hosts/hostyoutube.py
+--- o/IPTVPlayer/hosts/hostyoutube.py	2026-11-30 11:15:39.685300254 +0300
++++ pc/IPTVPlayer/hosts/hostyoutube.py	2026-11-30 12:25:34.764654257 +0300
+@@ -61,7 +61,7 @@
+ ###################################################
+ # Config options for HOST
+ ###################################################
+-config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/hdd/")
++config.plugins.iptvplayer.Sciezkaurllist = ConfigDirectory(default="/media/hdd/")
+ config.plugins.iptvplayer.youtube_userlinks_order = ConfigSelection(default="alpha", choices=[("alpha", _("alphabetical")), ("file", _("as in ytlist.txt"))])
+ config.plugins.iptvplayer.youtube_mkv_chapters = ConfigYesNo(default=True)
+ config.plugins.iptvplayer.youtube_enigma2_cuts = ConfigYesNo(default=True)
+diff -ruN o/IPTVPlayer/libs/youtube_oauth.py pc/IPTVPlayer/libs/youtube_oauth.py
+--- o/IPTVPlayer/libs/youtube_oauth.py	2026-11-30 11:15:39.763296565 +0300
++++ pc/IPTVPlayer/libs/youtube_oauth.py	2026-11-30 13:05:14.510927644 +0300
+@@ -42,7 +42,7 @@
+ # the legacy TV client only accepts the old device grant type (a URN-style
+ # identifier defined by the OAuth device-flow spec, never dereferenced)
+ _DEVICE_GRANT = "http://oauth.net/grant_type/device/1.0"  # NOSONAR
+-_KEY_FILE = "/etc/enigma2/YouTube.key"
++_KEY_FILE = "/usr/local/e2/etc/enigma2/YouTube.key"
+ 
+ 
+ def _loadKeyFile():
+diff -ruN o/IPTVPlayer/locale/ar/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/ar/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/ar/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.765296471 +0300
++++ pc/IPTVPlayer/locale/ar/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.767654117 +0300
+@@ -7206,8 +7206,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "نعم، إلى الملف /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "نعم، إلى الملف /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "نعم، إلى الملف /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "نعم، إلى الملف /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/bg/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/bg/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/bg/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.768296329 +0300
++++ pc/IPTVPlayer/locale/bg/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.767654117 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Да, във файл /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Да, във файл /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Да, във файл /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Да, във файл /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/bs/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/bs/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/bs/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.771296187 +0300
++++ pc/IPTVPlayer/locale/bs/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.769654023 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Da, u datoteku /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Da, u datoteku /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Da, u datoteku /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Da, u datoteku /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/cs/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/cs/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/cs/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.772296140 +0300
++++ pc/IPTVPlayer/locale/cs/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.771653930 +0300
+@@ -7202,8 +7202,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ano, do souboru /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ano, do souboru /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ano, do souboru /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ano, do souboru /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/da/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/da/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/da/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.774296045 +0300
++++ pc/IPTVPlayer/locale/da/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.772653884 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ja, til filen /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ja, til filen /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ja, til filen /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ja, til filen /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/de/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/de/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/de/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.776295950 +0300
++++ pc/IPTVPlayer/locale/de/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.772653884 +0300
+@@ -7205,8 +7205,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ja, in Datei /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ja, in die Datei /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ja, in die Datei /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ja, in die Datei /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/el/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/el/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/el/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.777295903 +0300
++++ pc/IPTVPlayer/locale/el/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.773653837 +0300
+@@ -7206,8 +7206,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ναι, στο αρχείο /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ναι, στο αρχείο /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ναι, στο αρχείο /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ναι, στο αρχείο /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/es/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/es/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/es/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.780295762 +0300
++++ pc/IPTVPlayer/locale/es/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.776653698 +0300
+@@ -7202,7 +7202,7 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Sí, en el archivo /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
+ msgstr "Sí, enarchivo /hdd/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/fa/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/fa/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/fa/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.782295667 +0300
++++ pc/IPTVPlayer/locale/fa/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.776653698 +0300
+@@ -7200,8 +7200,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "بله، به فایل /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "بله، به فایل /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "بله، به فایل /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "بله، به فایل /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/fi/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/fi/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/fi/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.783295620 +0300
++++ pc/IPTVPlayer/locale/fi/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.778653604 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Kyllä, tiedostoon /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Kyllä, tiedostoon /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Kyllä, tiedostoon /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Kyllä, tiedostoon /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/fr/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/fr/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/fr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.784295572 +0300
++++ pc/IPTVPlayer/locale/fr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.780653511 +0300
+@@ -7201,8 +7201,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Oui, vers le fichier /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Oui, vers le fichier /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Oui, vers le fichier /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Oui, vers le fichier /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/hr/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/hr/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/hr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.784295572 +0300
++++ pc/IPTVPlayer/locale/hr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.782653418 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Da, u datoteku /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Da, u datoteku /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Da, u datoteku /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Da, u datoteku /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/hu/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/hu/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/hu/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.785295525 +0300
++++ pc/IPTVPlayer/locale/hu/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.784653325 +0300
+@@ -7206,8 +7206,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Igen, a /hdd/iptv.dbg fájlba"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Igen, a /home/root/logs/iptv.dbg fájlba"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Igen, a /media/hdd/logs/iptv.dbg fájlba"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Igen, a /tmp/iptv.dbg fájlba"
+diff -ruN o/IPTVPlayer/locale/IPTVPlayer.pot pc/IPTVPlayer/locale/IPTVPlayer.pot
+--- o/IPTVPlayer/locale/IPTVPlayer.pot	2026-11-30 11:15:39.763296565 +0300
++++ pc/IPTVPlayer/locale/IPTVPlayer.pot	2026-11-30 12:25:34.784653325 +0300
+@@ -7077,7 +7077,7 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr ""
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
+ msgstr ""
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/it/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/it/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/it/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.786295478 +0300
++++ pc/IPTVPlayer/locale/it/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.785653278 +0300
+@@ -7204,8 +7204,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Sì, nel file /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Sì, nel file /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Sì, nel file /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Sì, nel file /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/nb/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/nb/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/nb/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.786295478 +0300
++++ pc/IPTVPlayer/locale/nb/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.786653232 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ja, til filen /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ja, til filen /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ja, til filen /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ja, til filen /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/nl/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/nl/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/nl/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.787295430 +0300
++++ pc/IPTVPlayer/locale/nl/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.787653185 +0300
+@@ -7198,8 +7198,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ja, naar bestand /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ja, naar bestand /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ja, naar bestand /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ja, naar bestand /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/pl/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/pl/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/pl/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.788295383 +0300
++++ pc/IPTVPlayer/locale/pl/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.788653138 +0300
+@@ -7207,8 +7207,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Tak, do pliku /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Tak, do pliku /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Tak, do pliku /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Tak, do pliku /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/pt/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/pt/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/pt/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.789295336 +0300
++++ pc/IPTVPlayer/locale/pt/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.789653091 +0300
+@@ -7201,8 +7201,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Sim, para o ficheiro /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Sim, para o ficheiro /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Sim, para o ficheiro /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Sim, para o ficheiro /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/ro/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/ro/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/ro/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.790295288 +0300
++++ pc/IPTVPlayer/locale/ro/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.790653045 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Da, în fișierul /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Da, în fișierul /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Da, în fișierul /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Da, în fișierul /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/ru/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/ru/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/ru/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.791295242 +0300
++++ pc/IPTVPlayer/locale/ru/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.791652999 +0300
+@@ -7205,8 +7205,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Да, в файл /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Да, в файл /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Да, в файл /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Да, в файл /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/sk/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/sk/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/sk/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.793295146 +0300
++++ pc/IPTVPlayer/locale/sk/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.794652858 +0300
+@@ -7207,8 +7207,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Áno, do súboru /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Áno, do súboru /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Áno, do súboru /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Áno, do súboru /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/sr/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/sr/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/sr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.794295100 +0300
++++ pc/IPTVPlayer/locale/sr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.795652812 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Da, u datoteku /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Da, u datoteku /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Da, u datoteku /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Da, u datoteku /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/sv/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/sv/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/sv/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.794295100 +0300
++++ pc/IPTVPlayer/locale/sv/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.797652719 +0300
+@@ -7197,8 +7197,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Ja, till filen /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Ja, till filen /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Ja, till filen /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Ja, till filen /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/locale/tr/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/tr/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/tr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.795295052 +0300
++++ pc/IPTVPlayer/locale/tr/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.797652719 +0300
+@@ -7198,8 +7198,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Evet, /hdd/iptv.dbg dosyasına"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Evet, /home/root/logs/iptv.dbg dosyasına"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Evet, /media/hdd/logs/iptv.dbg dosyasına"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Evet, /tmp/iptv.dbg dosyasına"
+diff -ruN o/IPTVPlayer/locale/uk/LC_MESSAGES/IPTVPlayer.po pc/IPTVPlayer/locale/uk/LC_MESSAGES/IPTVPlayer.po
+--- o/IPTVPlayer/locale/uk/LC_MESSAGES/IPTVPlayer.po	2026-11-30 11:15:39.797294958 +0300
++++ pc/IPTVPlayer/locale/uk/LC_MESSAGES/IPTVPlayer.po	2026-11-30 12:25:34.799652626 +0300
+@@ -7200,8 +7200,8 @@
+ msgid "Yes, to file /hdd/iptv.dbg"
+ msgstr "Так, у файл /hdd/iptv.dbg"
+ 
+-msgid "Yes, to file /home/root/logs/iptv.dbg"
+-msgstr "Так, у файл /home/root/logs/iptv.dbg"
++msgid "Yes, to file /media/hdd/logs/iptv.dbg"
++msgstr "Так, у файл /media/hdd/logs/iptv.dbg"
+ 
+ msgid "Yes, to file /tmp/iptv.dbg"
+ msgstr "Так, у файл /tmp/iptv.dbg"
+diff -ruN o/IPTVPlayer/tools/iptvtools.py pc/IPTVPlayer/tools/iptvtools.py
+--- o/IPTVPlayer/tools/iptvtools.py	2026-11-30 11:15:39.827293539 +0300
++++ pc/IPTVPlayer/tools/iptvtools.py	2026-11-30 12:25:34.799652626 +0300
+@@ -1189,7 +1189,7 @@
+ 
+ 
+ # the three file paths the debug-log config UI offers
+-DEBUG_LOG_PATHS = ('/hdd/iptv.dbg', '/tmp/iptv.dbg', '/home/root/logs/iptv.dbg')
++DEBUG_LOG_PATHS = ('/hdd/iptv.dbg', '/tmp/iptv.dbg', '/media/hdd/logs/iptv.dbg')
+ 
+ 
+ def GetDebugLogPath():
+@@ -3149,7 +3149,7 @@
+ 
+ 
+ def readCFG(cfgName, defVal=''):
+-    for myPath in ['/etc/enigma2/IPTVplayer_defaults/', '/hdd/IPTVplayer_defaults/']:
++    for myPath in ['/etc/enigma2/IPTVplayer_defaults/', '/media/hdd/IPTVplayer_defaults/']:
+         if os.path.exists(myPath):
+             cfgPath = os.path.join(myPath, cfgName)
+             if os.path.exists(cfgPath):
+diff -ruN o/tests/test_dashmpd.py pc/tests/test_dashmpd.py
+--- o/tests/test_dashmpd.py	2026-11-30 11:15:39.842292830 +0300
++++ pc/tests/test_dashmpd.py	2026-11-30 12:42:10.286250849 +0300
+@@ -318,7 +318,7 @@
+         urllib.request.urlopen(local.rsplit("/", 1)[0] + "/unknown.mpd", timeout=5)
+     # no selection or no http url: the caller plays the original
+     assert dm.localManifestUrl(dm.strwithmeta(url, {})) is None
+-    assert dm.localManifestUrl(dm.strwithmeta("/hdd/movie/a.mpd", {"iptv_dash_sel": "v=1"})) is None
++    assert dm.localManifestUrl(dm.strwithmeta("/media/hdd/movie/a.mpd", {"iptv_dash_sel": "v=1"})) is None
+ 
+ 
+ def test_segment_math(dm):
+diff -ruN o/tests/test_ffmpegdownloader_container.py pc/tests/test_ffmpegdownloader_container.py
+--- o/tests/test_ffmpegdownloader_container.py	2026-11-30 11:15:39.843292783 +0300
++++ pc/tests/test_ffmpegdownloader_container.py	2026-11-30 12:39:58.421397348 +0300
+@@ -189,15 +189,15 @@
+ def test_command_line(ff):
+     ff.cfg.dash_out_container.value = "mp4"
+     dl = _dl(ff, "https://cdn/x/manifest.mpd")
+-    dl.start(dl.url, "/hdd/movie/Film.mp4")
+-    cmd = ff.written["/hdd/movie/Film.mp4.iptv.cmd"].split("|")
+-    assert cmd[-5:] == ["-movflags", "+faststart", "-f", "mp4", "/hdd/movie/Film.mp4"]
++    dl.start(dl.url, "/media/hdd/movie/Film.mp4")
++    cmd = ff.written["/media/hdd/movie/Film.mp4.iptv.cmd"].split("|")
++    assert cmd[-5:] == ["-movflags", "+faststart", "-f", "mp4", "/media/hdd/movie/Film.mp4"]
+     assert cmd[cmd.index("-c:v"):cmd.index("-c:v") + 4] == ["-c:v", "copy", "-c:a", "copy"]
+     ff.cfg.dash_out_container.value = "matroska"
+     dl = _dl(ff, "https://cdn/x/manifest.mpd")
+-    dl.start(dl.url, "/hdd/movie/Film2.mp4")
+-    cmd = ff.written["/hdd/movie/Film2.mp4.iptv.cmd"].split("|")
+-    assert "-movflags" not in cmd and cmd[-3:] == ["-f", "matroska", "/hdd/movie/Film2.mp4"]
++    dl.start(dl.url, "/media/hdd/movie/Film2.mp4")
++    cmd = ff.written["/media/hdd/movie/Film2.mp4.iptv.cmd"].split("|")
++    assert "-movflags" not in cmd and cmd[-3:] == ["-f", "matroska", "/media/hdd/movie/Film2.mp4"]
+     assert ff.FFMPEGDownloader.CONTAINER_EXT["mpegts"] == ".ts"
+ 
+ 
+@@ -205,19 +205,19 @@
+     # a chosen DASH quality: the input is the local MPD with only that video / audio, no -video_rep_index
+     # (an option of an old ffmpeg patch - ffmpeg 9 stops with "Unrecognized option")
+     dl = _dl(ff, "https://cdn/x/manifest.mpd", {"iptv_proto": "mpd", "iptv_dash_sel": "v=720|vi=0.1|vh=720|a=en|ai=1.0"})
+-    dl.start(dl.url, "/hdd/movie/Dash.mkv")
+-    cmd = ff.written["/hdd/movie/Dash.mkv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/Dash.mkv")
++    cmd = ff.written["/media/hdd/movie/Dash.mkv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") + 1] == "http://127.0.0.1:8001/dash/t.mpd"
+     assert not [c for c in cmd if "rep_index" in c]
+     dl = _dl(ff, "https://cdn/x/manifest.mpd", {"iptv_proto": "mpd"})
+-    dl.start(dl.url, "/hdd/movie/Dash2.mkv")
+-    cmd = ff.written["/hdd/movie/Dash2.mkv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/Dash2.mkv")
++    cmd = ff.written["/media/hdd/movie/Dash2.mkv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") + 1] == "https://cdn/x/manifest.mpd"
+     assert "-re" not in cmd
+     # live DASH at its own pace (dashdec would run past the live edge: 425 Too Early)
+     dl = _dl(ff, "https://cdn/x/live.mpd", {"iptv_proto": "mpd", "iptv_livestream": True, "iptv_dash_sel": "v=1|vi=0.0|vh=720"})
+-    dl.start(dl.url, "/hdd/movie/Live.mkv")
+-    cmd = ff.written["/hdd/movie/Live.mkv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/Live.mkv")
++    cmd = ff.written["/media/hdd/movie/Live.mkv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") - 1] == "-re"
+ 
+ 
+@@ -229,20 +229,20 @@
+     assert ff.FFMPEGDownloader.FFMPEG_VERSION == (9, 0)
+     # buffering (no final rename): 30 s behind the edge, read at once, then at its own pace
+     dl = _dl(ff, "https://cdn/x/live.mpd", live, download=False)
+-    dl.start(dl.url, "/hdd/movie/.iptv_buffering.flv")
+-    cmd = ff.written["/hdd/movie/.iptv_buffering.flv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/.iptv_buffering.flv")
++    cmd = ff.written["/media/hdd/movie/.iptv_buffering.flv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") - 4:cmd.index("-i")] == ["-readrate", "1", "-readrate_initial_burst", "30"]
+     assert cmd[cmd.index("-i") + 1] == "http://127.0.0.1:8001/dash/t30.mpd" and "-re" not in cmd
+     # a recording in the download manager keeps -re (and the plain local MPD)
+     dl = _dl(ff, "https://cdn/x/live.mpd", live, download=True)
+-    dl.start(dl.url, "/hdd/movie/Rec.mkv")
+-    cmd = ff.written["/hdd/movie/Rec.mkv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/Rec.mkv")
++    cmd = ff.written["/media/hdd/movie/Rec.mkv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") - 1] == "-re" and cmd[cmd.index("-i") + 1] == "http://127.0.0.1:8001/dash/t.mpd"
+     # an ffmpeg before 6.1 (or a git build) does not know the option: -re
+     dl._checkWorkingCallBack(lambda sts, reason: None, 0, "ffmpeg version 4.4.2")
+     dl = _dl(ff, "https://cdn/x/live.mpd", live, download=False)
+-    dl.start(dl.url, "/hdd/movie/.iptv_buffering.flv")
+-    cmd = ff.written["/hdd/movie/.iptv_buffering.flv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/movie/.iptv_buffering.flv")
++    cmd = ff.written["/media/hdd/movie/.iptv_buffering.flv.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-i") - 1] == "-re" and "-readrate" not in cmd
+     ff.FFMPEGDownloader.FFMPEG_VERSION = (0, 0)
+ 
+@@ -252,7 +252,7 @@
+     ff.DMHelper.STS.DOWNLOADED, ff.DMHelper.STS.INTERRUPTED, ff.DMHelper.STS.ERROR = "DOWNLOADED", "INTERRUPTED", "ERROR"
+     ff.DMHelper.getFileSize = lambda path: size
+     dl = _dl(ff, url, {"iptv_proto": "m3u8"} if meta is None else meta)
+-    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/hdd/rec/Cam.mp4", "", None, 0, False
++    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/media/hdd/rec/Cam.mp4", "", None, 0, False
+     dl.liveStream = live
+     steps = []
+     dl._fixFileExtension = lambda: steps.append("rename")
+@@ -276,7 +276,7 @@
+     ff.DMHelper.STS.DOWNLOADED, ff.DMHelper.STS.INTERRUPTED, ff.DMHelper.STS.ERROR = "DOWNLOADED", "INTERRUPTED", "ERROR"
+     ff.DMHelper.getFileSize = lambda path: 252182906
+     dl = _dl(ff, "merge://audio_url|video_url", {"audio_url": "https://cdn/a.m3u8", "video_url": "https://cdn/v.m3u8"}, download=download)
+-    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/hdd/movie/.iptv_buffering.flv", "", None, 0, False
++    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/media/hdd/movie/.iptv_buffering.flv", "", None, 0, False
+     dl.liveStream, dl.headerReceived, dl.totalDuration, dl.downloadDuration = False, True, 1387, 1337
+     dl.outData, dl.loggedErrors = outData, set()
+     dl._fixFileExtension = lambda: None
+@@ -308,7 +308,7 @@
+     ff.DMHelper.STS.DOWNLOADED, ff.DMHelper.STS.INTERRUPTED, ff.DMHelper.STS.ERROR = "DOWNLOADED", "INTERRUPTED", "ERROR"
+     ff.DMHelper.getFileSize = lambda path: 230000000
+     dl = _dl(ff, "merge://audio_url|video_url", {"audio_url": "https://cdn/a.m3u8", "video_url": "https://cdn/v.m3u8"})
+-    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/hdd/movie/Slayers - S01E13.mkv", "", None, 0, False
++    dl.filePath, dl.fileCmdPath, dl.console, dl.localFileSize, dl.sidecarEnabled = "/media/hdd/movie/Slayers - S01E13.mkv", "", None, 0, False
+     dl.outData, dl.loggedErrors = "", set()
+     dl._fixFileExtension = lambda: None
+     dl._finishDownloadFlow = lambda: None
+@@ -345,7 +345,7 @@
+ def test_speed_from_the_file_without_bitrate(ff):
+     import datetime
+     dl = _dl(ff, "https://cdn/x/live.m3u8")
+-    dl.filePath, dl.localFileSize, dl.lastUpadateTime, dl.downloadSpeed = "/hdd/rec/Cam.ts", 0, None, 0
++    dl.filePath, dl.localFileSize, dl.lastUpadateTime, dl.downloadSpeed = "/media/hdd/rec/Cam.ts", 0, None, 0
+     sizes = [1000000, 3000000]
+     ff.DMHelper.getFileSize = lambda path: sizes[0]
+     dl.updateStatistic()
+@@ -437,8 +437,8 @@
+     def broken(meta):
+         raise ValueError("unexpected")
+     dl._startLiveCheck = broken
+-    dl.start(dl.url, "/hdd/movie/Live.mkv")
+-    assert "/hdd/movie/Live.mkv.iptv.cmd" in ff.written and dl.liveState == {}
++    dl.start(dl.url, "/media/hdd/movie/Live.mkv")
++    assert "/media/hdd/movie/Live.mkv.iptv.cmd" in ff.written and dl.liveState == {}
+ 
+ 
+ def _mergeMeta():
+@@ -451,8 +451,8 @@
+     # the link's headers as the real DMHelper hands them on: the master's Referer / Origin must reach its input
+     monkeypatch.setattr(ff.DMHelper, "getDownloaderParamFromUrlWithMeta", lambda url, b=False: (str(url), dict(getattr(url, "meta", {}))))
+     dl = _dl(ff, "merge://audio_url|video_url", _mergeMeta())
+-    dl.start(dl.url, "/hdd/rec/Cam.mp4")
+-    cmd = ff.written["/hdd/rec/Cam.mp4.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/rec/Cam.mp4")
++    cmd = ff.written["/media/hdd/rec/Cam.mp4.iptv.cmd"].split("|")
+     assert cmd.count("-i") == 1 and cmd[cmd.index("-i") + 1] == "https://edge/master.m3u8?token=fresh"
+     assert cmd[cmd.index("-map"):cmd.index("-map") + 4] == ["-map", "0:p:3:v:0?", "-map", "0:p:3:a:0?"]
+     assert cmd[cmd.index("-referer") + 1] == "https://chaturbate.com/embed/room/"
+@@ -463,8 +463,8 @@
+     # a host's http_proxy meta: ffmpeg's -http_proxy (it was dropped before), never an "http_proxy:" header
+     monkeypatch.setattr(ff.DMHelper, "getDownloaderParamFromUrlWithMeta", lambda url, b=False: (str(url), dict(getattr(url, "meta", {}))))
+     dl = _dl(ff, "https://cdn/x/video.m3u8", {"http_proxy": "http://user:pw@proxy.example:3128", "Referer": "https://site/"})
+-    dl.start(dl.url, "/hdd/rec/Proxy.mp4")
+-    cmd = ff.written["/hdd/rec/Proxy.mp4.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/rec/Proxy.mp4")
++    cmd = ff.written["/media/hdd/rec/Proxy.mp4.iptv.cmd"].split("|")
+     assert cmd[cmd.index("-http_proxy") + 1] == "http://user:pw@proxy.example:3128"
+     assert "-headers" not in cmd and "http_proxy" not in " ".join(cmd).replace("-http_proxy", "")
+ 
+@@ -473,8 +473,8 @@
+     meta = _mergeMeta()
+     del meta["iptv_master_program"]
+     dl = _dl(ff, "merge://audio_url|video_url", meta)
+-    dl.start(dl.url, "/hdd/rec/Cam2.mp4")
+-    cmd = ff.written["/hdd/rec/Cam2.mp4.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/rec/Cam2.mp4")
++    cmd = ff.written["/media/hdd/rec/Cam2.mp4.iptv.cmd"].split("|")
+     assert cmd.count("-i") == 1 and "-map" not in cmd
+ 
+ 
+@@ -483,10 +483,10 @@
+     ff.DMHelper.getFileSize = lambda path: 0
+     dl = _dl(ff, "merge://audio_url|video_url", _mergeMeta())
+     dl.downloaderParams = {}
+-    dl.start(dl.url, "/hdd/rec/Cam3.mp4")
+-    dl.filePath, dl.localFileSize = "/hdd/rec/Cam3.mp4", 0
++    dl.start(dl.url, "/media/hdd/rec/Cam3.mp4")
++    dl.filePath, dl.localFileSize = "/media/hdd/rec/Cam3.mp4", 0
+     dl._cmdFinished(1, False)
+-    cmd = ff.written["/hdd/rec/Cam3.mp4.iptv.cmd"].split("|")
++    cmd = ff.written["/media/hdd/rec/Cam3.mp4.iptv.cmd"].split("|")
+     assert cmd.count("-i") == 2 and "https://edge/master.m3u8?token=fresh" not in cmd and dl.masterFallback is None
+ 
+ 
+@@ -513,8 +513,8 @@
+     # BongaCams "Constrained High" (constraint_set4/5): the download sets both flags to 0, buffered playback does not
+     ff.FFMPEGDownloader.FFMPEG_VERSION = (0, 0)
+     dl = _dl(ff, "https://cdn/x/live.m3u8", {"iptv_proto": "m3u8"})
+-    dl.start(dl.url, "/hdd/rec/Bonga.mkv")
+-    cmd = ff.written["/hdd/rec/Bonga.mkv.iptv.cmd"].split("|")
++    dl.start(dl.url, "/media/hdd/rec/Bonga.mkv")
++    cmd = ff.written["/media/hdd/rec/Bonga.mkv.iptv.cmd"].split("|")
+     assert _hasH264Fix(cmd) and cmd.index("-bsf:v") < cmd.index("-f")
+     dl = _dl(ff, "https://cdn/x/live.m3u8", {"iptv_proto": "m3u8"}, download=False)
+     dl.start(dl.url, "/tmp/.iptv_buffering.flv")
+@@ -522,12 +522,12 @@
+     # ffmpeg before 5.0 has no such option
+     ff.FFMPEGDownloader.FFMPEG_VERSION = (4, 4)
+     dl = _dl(ff, "https://cdn/x/live.m3u8", {"iptv_proto": "m3u8"})
+-    dl.start(dl.url, "/hdd/rec/Old.mkv")
+-    assert not _hasH264Fix(ff.written["/hdd/rec/Old.mkv.iptv.cmd"].split("|"))
++    dl.start(dl.url, "/media/hdd/rec/Old.mkv")
++    assert not _hasH264Fix(ff.written["/media/hdd/rec/Old.mkv.iptv.cmd"].split("|"))
+     ff.FFMPEGDownloader.FFMPEG_VERSION = (9, 0)
+     dl = _dl(ff, "https://cdn/x/live.m3u8", {"iptv_proto": "m3u8"})
+-    dl.start(dl.url, "/hdd/rec/New.mkv")
+-    assert _hasH264Fix(ff.written["/hdd/rec/New.mkv.iptv.cmd"].split("|"))
++    dl.start(dl.url, "/media/hdd/rec/New.mkv")
++    assert _hasH264Fix(ff.written["/media/hdd/rec/New.mkv.iptv.cmd"].split("|"))
+     ff.FFMPEGDownloader.FFMPEG_VERSION = (0, 0)
+ 
+ 
+@@ -538,11 +538,11 @@
+     dl = _dl(ff, "https://cdn/x/hevc.m3u8", {"iptv_proto": "m3u8"})
+     dl.downloaderParams, dl.localFileSize, dl.sidecarEnabled = {}, 0, False
+     dl._finishDownloadFlow = lambda: None
+-    dl.start(dl.url, "/hdd/rec/Hevc.mkv")
++    dl.start(dl.url, "/media/hdd/rec/Hevc.mkv")
+     dl._dataAvail("[vost#0:0/copy @ 0x1] Codec 'hevc' (173) is not supported by the bitstream filter 'h264_metadata'. Supported codecs are: h264 (27) \n")
+     dl.localFileSize = 0
+     dl._cmdFinished(234, False)
+-    cmd = ff.written["/hdd/rec/Hevc.mkv.iptv.cmd"].split("|")
++    cmd = ff.written["/media/hdd/rec/Hevc.mkv.iptv.cmd"].split("|")
+     assert not _hasH264Fix(cmd) and not dl.h264Fix
+     # the second run without it does not start a third one
+     dl._dataAvail("Error initializing bitstream filter: Invalid argument\n")
+@@ -557,7 +557,7 @@
+     ff.DMHelper.STS.DOWNLOADED, ff.DMHelper.STS.INTERRUPTED, ff.DMHelper.STS.ERROR = "DOWNLOADED", "INTERRUPTED", "ERROR"
+     dl = _dl(ff, "https://cdn/x/live.m3u8", {"iptv_proto": "m3u8"})
+     dl.downloaderParams, dl.localFileSize = {}, 0
+-    dl.start(dl.url, "/hdd/rec/Data.mkv")
++    dl.start(dl.url, "/media/hdd/rec/Data.mkv")
+     starts = []
+     dl.start = lambda *a: starts.append(a)
+     dl._dataAvail("Error applying bitstream filters to a packet: Invalid data found\n")
+diff -ruN o/tests/test_playerinfopanel.py pc/tests/test_playerinfopanel.py
+--- o/tests/test_playerinfopanel.py	2026-11-30 11:15:39.844292735 +0300
++++ pc/tests/test_playerinfopanel.py	2026-11-30 12:41:54.870969398 +0300
+@@ -246,8 +246,8 @@
+     ("https://www.cdn.example.com/x/index.m3u8", "cdn.example.com"),
+     ("https://s12.CDN.example.com:8443/x.mp4?a=b|Referer=https://other.org/", "s12.cdn.example.com"),
+     ("http://127.0.0.1:8080/relay.m3u8", ""),
+-    ("/hdd/movie/file.mp4", ""),
+-    ("file:///hdd/movie/file.mp4", ""),
++    ("/media/hdd/movie/file.mp4", ""),
++    ("file:///media/hdd/movie/file.mp4", ""),
+     ("", ""),
+ ])
+ def test_server_name(panelModule, url, expected):
+@@ -396,7 +396,7 @@
+     owner, panel = _panel(panelModule)
+     panel.show()
+     assert len(_System.started) == 1 and panel.probeTimer.running
+-    assert _System.started[0].cmd == '/usr/bin/ffprobe -v quiet -print_format json -show_format -show_streams "/hdd/movie/a \\"b\\".mkv"'
++    assert _System.started[0].cmd == '/usr/bin/ffprobe -v quiet -print_format json -show_format -show_streams "/media/hdd/movie/a \\"b\\".mkv"'
+     assert owner['infoPanelDetail'].text == ''
+ 
+     # still running: not a second one
+@@ -465,7 +465,7 @@
+ def test_no_source_leaves_no_gap(panelModule, monkeypatch):
+     # a file of the download manager: no host, no server
+     monkeypatch.setattr(_Owner, "hostName", "")
+-    monkeypatch.setattr(_Owner, "streamUrl", "/hdd/movie/file.mkv")
++    monkeypatch.setattr(_Owner, "streamUrl", "/media/hdd/movie/file.mkv")
+     owner, panel = _panel(panelModule)
+     sourceY = _rect(owner, 'infoPanelSource')[1]
+     panel.show()
