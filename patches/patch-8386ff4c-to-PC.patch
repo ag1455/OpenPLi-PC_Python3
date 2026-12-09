@@ -21479,9 +21479,10 @@ diff -ruN o/tests/enigma.py pc/tests/enigma.py
  Tools.Directories.defaultPaths[Tools.Directories.SCOPE_SKIN] = ("../data/", Tools.Directories.PATH_DONTCREATE)
 diff -ruN o/tools/enigma2.sh.in pc/tools/enigma2.sh.in
 --- o/tools/enigma2.sh.in	2026-01-07 12:56:09.000000000 +0300
-+++ pc/tools/enigma2.sh.in	2026-01-07 15:19:42.000000000 +0300
-@@ -1,150 +1,43 @@
- #!/bin/sh
++++ pc/tools/enigma2.sh.in	2026-12-09 10:51:30.029092466 +0300
+@@ -1,150 +1,61 @@
+-#!/bin/sh
++#!/bin/bash
  
 -prefix=@prefix@
 -exec_prefix=@exec_prefix@
@@ -21507,9 +21508,28 @@ diff -ruN o/tools/enigma2.sh.in pc/tools/enigma2.sh.in
 +PREFIX="/usr/local/e2/bin"
 +# Ubuntu does not use this file if it was created by you.
 +FI="/etc/network/interfaces"
++LIBS=${exec_prefix}/lib/libopen.so.0.0.0
++
++USER_ID=1000
++USER_NAME=$(id -un $USER_ID)
++RUNTIME_DIR="/run/user/$USER_ID"
++
++# Фоновый «будильник»: ждёт 5 секунд (пока пойдёт картинка) и 1 раз будит звук
++(
++  sleep 5
++  sudo -u "$USER_NAME" \
++    XDG_RUNTIME_DIR="$RUNTIME_DIR" \
++    DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus" \
++    bash -c '
++      pactl set-sink-mute @DEFAULT_SINK@ 0
++      pactl set-sink-volume @DEFAULT_SINK@ -1%
++      paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null
++      pactl set-sink-volume @DEFAULT_SINK@ +1%
++    '
++) &
  
 -LIBS=@libdir@/libopen.so.0.0.0
-+LIBS=${exec_prefix}/lib/libopen.so.0.0.0
++# Запускаем OpenPLi-PC в её родном окружении (без проброса переменных!)
 +nice -n -10 $PREFIX/enigma2 > /tmp/BootLogEnigma2 2>&1
  
  # enigma main loop
@@ -21543,7 +21563,7 @@ diff -ruN o/tools/enigma2.sh.in pc/tools/enigma2.sh.in
 -		LD_PRELOAD=$LIBS ENIGMA_DEBUG_LVL=$DEBUG_LVL @bindir@/enigma2 >> $file 2>&1
 -	fi
 -
- 
+-
 -	# enigma2 exit codes:
 +	# e2pc exit codes:
  	#
