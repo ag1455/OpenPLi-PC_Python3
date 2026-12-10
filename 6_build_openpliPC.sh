@@ -349,6 +349,8 @@ if [ "$DO_RESTORE" -eq "1" ]; then
 	e2_restore
 fi
 
+ln -sf $INSTALL_E2DIR/etc/tuxbox /etc/tuxbox
+
 # Disable screensaver
 gsettings set org.gnome.desktop.lockdown disable-lock-screen 'true'
 gsettings set org.gnome.desktop.screensaver lock-enabled false
